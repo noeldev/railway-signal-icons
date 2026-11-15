@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 // resize-icons.mjs
 //
-// Sets the width/height of icons already in place (by default the icons of
-// the fork, <fork>/symbols/<country>) from their viewBox at a given scale,
-// without copying the source icons again: export does both, resize only
-// changes the display size. Layout helper files (name starting with "_")
-// keep their hand-set size.
+// Sets the width/height of icons already in place (by default the exported
+// icons, <exportTarget>/<country>, see tools/config.json) from their viewBox
+// at a given scale, without copying the source icons again: export does
+// both, resize only changes the display size. Layout helper files (name
+// starting with "_") keep their hand-set size.
 //
 // Only files whose content changes are written. With no --target, only the
-// country folders present in icons/ are resized: the other icons of the fork
-// are never touched. The fork is under version control, so no backup is
-// made.
+// country folders present in icons/ are resized: the other icons of the
+// export target are never touched. No backup is made: the target is
+// expected to be under version control.
 //
 // Usage:
 //   node tools/resize-icons.mjs --dry-run
@@ -22,7 +22,7 @@ import { existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 import { HELPER_FILE_PREFIX, MAP_SCALE_PERCENT, color, iconCountries, toPosix, walkFiles } from './lib/shared.mjs';
-import { ormPaths } from './lib/config.mjs';
+import { exportTarget } from './lib/config.mjs';
 import { sizedIcon } from './lib/svg-size.mjs';
 
 const SKIP_DIRS = ['_backup'];
@@ -34,7 +34,7 @@ Sets width/height from the viewBox on icons already in place.
 
 Options:
   --target <dir>     Icon tree to resize (default: the country folders of
-                     icons/ in <fork>/symbols, see tools/config.json)
+                     icons/ in "exportTarget", see tools/config.json)
   --scale <percent>  Scale applied to the viewBox (default: ${MAP_SCALE_PERCENT})
   --dry-run          List the changes without writing anything
   -h, --help         Show this help
@@ -56,10 +56,11 @@ function parseArgs(argv) {
   return opts;
 }
 
-// Folders to resize: --target, or the fork folder of every source country.
+// Folders to resize: --target, or the folder of every source country in
+// the export target.
 async function targetDirs(opts) {
   if (opts.target) return [opts.target];
-  const symbols = ormPaths().symbols;
+  const symbols = exportTarget();
   return (await iconCountries()).map((country) => join(symbols, country));
 }
 

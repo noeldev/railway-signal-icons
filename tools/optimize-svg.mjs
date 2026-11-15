@@ -420,10 +420,8 @@ async function main() {
   console.log(color.cyan(`Backups: ${backupDir}`));
   console.log();
   console.log(color.cyan('Next steps:'));
+  console.log('  node tools/icons.mjs audit');
   console.log('  node tools/icons.mjs export');
-  console.log('  then, in the fork:');
-  console.log('  docker compose up -d --build martin');
-  console.log('  docker compose stop proxy; docker compose rm -f proxy; docker compose up -d proxy');
 
   return 0;
 }

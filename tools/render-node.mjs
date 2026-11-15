@@ -1,15 +1,14 @@
 #!/usr/bin/env node
 // render-node.mjs
 // Renders the signals of OSM nodes, or of hand-written tag sets, as one SVG
-// (or PNG) image, following the ORM feature matching and icon layout. The
-// YAML of the fork (tools/config.json) and the icons are read in place:
-// source icons (icons/) first, then the fork icons (<fork>/symbols) for the
-// other ones (general/... and other countries). The output embeds the icons
-// it uses so it stays viewable on its own. Scenes (nodes or tag sets) are
-// drawn side by side, each signal (feature) of a scene is its own <g>.
-// With --page-rows, the rows of scenes are split into pages of the same
-// size, one image each, ready to be published one after the other.
-// Like the map, a node shows one pile of at most MAX_FEATURES rows (inline
+// (or PNG) image. The signal definitions (signals/fr.yaml) give the icons
+// of every signal, read from the source icons (icons/); the unknown signal
+// and the cross of a deactivated signal come from tools/render-assets. The
+// output embeds the icons it uses so it stays viewable on its own. Scenes
+// (nodes or tag sets) are drawn side by side, each signal (feature) of a
+// scene is its own <g>. With --page-rows, the rows of scenes are split into
+// pages of the same size, one image each, ready to be published one after
+// the other. A node shows one pile of at most MAX_FEATURES rows (inline
 // features side by side, other features alone), filtered by the selected
 // signal categories.
 //
@@ -21,8 +20,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { ICONS_ROOT, TOOLS_DIR, color } from './lib/shared.mjs';
-import { ormPaths } from './lib/config.mjs';
+import { DEFAULT_SIGNALS_FILE, ICONS_ROOT, TOOLS_DIR, color, relToProject } from './lib/shared.mjs';
 import { MAX_FEATURES, loadSignalConfig, matchSignals, groupRows } from './lib/signal-matcher.mjs';
 import { composeSvg } from './lib/icon-composer.mjs';
 import { fetchNodeTags } from './lib/osm-api.mjs';
@@ -30,6 +28,10 @@ import { fetchNodeTags } from './lib/osm-api.mjs';
 const DEFAULT_BACKGROUND = '#e0e0e0';
 // Maximum image width in map pixels before wrapping to a new row.
 const DEFAULT_WIDTH = 400;
+// Ready-made tag files: a --tags-file not found as given is looked up here.
+const EXAMPLES_DIR = path.join(TOOLS_DIR, 'render-examples');
+// Icons of the renderer itself: unknown signal, deactivated cross.
+const RENDER_ASSETS_DIR = path.join(TOOLS_DIR, 'render-assets');
 // Template fonts, so that icons still holding <text> render in a PNG.
 const FONTS_DIR = path.join(TOOLS_DIR, 'aspects', 'fonts');
 
@@ -40,13 +42,15 @@ Scenes (at least one source is required; scenes are drawn side by side):
   <node id>           OSM node whose tags are read from the OSM API
   --tags-file <file>  Tag sets read from a file: a JSON object of tags, an
                       array of { "name": ..., "tags": {...} }, an object of
-                      name -> tags, or plain "key=value" lines (one set)
+                      name -> tags, or plain "key=value" lines (one set).
+                      A file not found as given is read from
+                      tools/render-examples (e.g. compositions.json)
   --tag <key=value>   Tag added to (or overriding) every scene; alone, it
                       builds a single scene. Repeatable
 
 Options:
-  --category <names>  Comma-separated signal categories to show, like the map
-                      filter (main, distant, speed, ...; default: all)
+  --category <names>  Comma-separated signal categories to show (main,
+                      distant, speed, ...; default: all)
   --scale <n>         Display size multiplier of the map pixel size (default: 10)
   --width <px>        Maximum image width in map pixels; scenes wrap to a new
                       row past it, 0 for a single row (default: ${DEFAULT_WIDTH})
@@ -56,14 +60,16 @@ Options:
                       same size (default: 0, one image)
   --background <c>    Background color, drawn with a soft shadow under each
                       signal, or "none" for transparent (default: ${DEFAULT_BACKGROUND})
+  --no-labels         No name below the scenes, their room kept so the pages
+                      are the same as with names (images to publish)
   --png               Write a PNG instead of an SVG (also implied by --out *.png)
   --out <file>        Output file (default: the tags file name, or the first
                       scene name, with .svg|.png)
   --verbose           Also list the fallback sections that match but are not
                       used (a more general section behind the one drawn)
-  --yaml <file>       Signal YAML (default: the one of the fork, see tools/config.json)
+  --yaml <file>       Signal definitions (default: ${relToProject(DEFAULT_SIGNALS_FILE)})
   --symbols <dir>     Icon tree, searched in the order given. Repeatable
-                      (default: icons, then <fork>/symbols)
+                      (default: icons, then tools/render-assets)
   -h, --help          Show this help
 `;
 
@@ -76,7 +82,7 @@ function parseTagAssignment(text) {
 function parseArgs(argv) {
   const opts = {
     nodeIds: [], tagsFiles: [], tags: {}, categories: null, scale: 10, width: DEFAULT_WIDTH, pageRows: 0, background: DEFAULT_BACKGROUND,
-    png: false, verbose: false, out: null, yaml: null, symbols: [],
+    labels: true, png: false, verbose: false, out: null, yaml: null, symbols: [],
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -87,6 +93,7 @@ function parseArgs(argv) {
     else if (a === '--width') opts.width = Number(argv[++i]);
     else if (a === '--page-rows') opts.pageRows = Number(argv[++i]);
     else if (a === '--background') { const c = argv[++i]; opts.background = c === 'none' ? null : c; }
+    else if (a === '--no-labels') opts.labels = false;
     else if (a === '--png') opts.png = true;
     else if (a === '--verbose') opts.verbose = true;
     else if (a === '--out') opts.out = argv[++i];
@@ -103,10 +110,22 @@ function parseArgs(argv) {
   if (!Number.isFinite(opts.width) || opts.width < 0) throw new Error('invalid --width value');
   if (!Number.isInteger(opts.pageRows) || opts.pageRows < 0) throw new Error('invalid --page-rows value');
   if (opts.out && path.extname(opts.out).toLowerCase() === '.png') opts.png = true;
-  // Fork defaults, read only when needed (tools/config.json).
-  if (!opts.yaml) opts.yaml = ormPaths().yaml;
-  if (opts.symbols.length === 0) opts.symbols = [ICONS_ROOT, ormPaths().symbols];
+  opts.tagsFiles = opts.tagsFiles.map(resolveTagsFile);
+  if (!opts.yaml) opts.yaml = DEFAULT_SIGNALS_FILE;
+  if (opts.symbols.length === 0) opts.symbols = [ICONS_ROOT];
+  // Always last, so that the renderer icons are found whatever the trees.
+  opts.symbols.push(RENDER_ASSETS_DIR);
   return opts;
+}
+
+// A tags file as given (relative to the current folder), or else in the
+// ready-made examples.
+function resolveTagsFile(file) {
+  if (!file) throw new Error('--tags-file needs a file name');
+  if (fs.existsSync(file)) return file;
+  const example = path.join(EXAMPLES_DIR, file);
+  if (fs.existsSync(example)) return example;
+  throw new Error(`tags file not found: ${file} (nor in ${relToProject(EXAMPLES_DIR)})`);
 }
 
 const isTagObject = (value) => value && typeof value === 'object' && !Array.isArray(value)
@@ -173,8 +192,8 @@ async function main() {
   for (const { name, tags } of await loadScenes(opts)) {
     const pile = groupRows(matchSignals(config, tags));
     console.log(color.cyan(`${name}:`));
-    // Bottom first: the map draws the first MAX_FEATURES rows of the pile,
-    // then hides the rows of unselected categories.
+    // Bottom first: the first MAX_FEATURES rows of the pile are drawn,
+    // without the rows of unselected categories.
     pile.forEach((row, index) => {
       row.members.forEach((f, column) => {
         const side = row.members.length > 1 ? ` (side by side, ${column + 1}/${row.members.length})` : '';
@@ -208,7 +227,7 @@ async function main() {
   const baseName = single ? path.basename(opts.tagsFiles[0], path.extname(opts.tagsFiles[0])) : scenes[0].name;
   const out = opts.out ?? `${baseName}.${opts.png ? 'png' : 'svg'}`;
   const pages = composeSvg(scenes, opts.symbols, {
-    scale: opts.scale, title: scenes.map((s) => s.name).join(', '), background: opts.background, labels: scenes.length > 1,
+    scale: opts.scale, title: scenes.map((s) => s.name).join(', '), background: opts.background, labels: scenes.length > 1, drawLabels: opts.labels,
     maxWidth: opts.width, pageRows: opts.pageRows,
   });
   // Several pages: <out>-1, <out>-2... (zero-padded past 9 pages).

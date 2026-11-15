@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // check-yaml.mjs
-// Static analysis of signals_railway_signals.yaml.
+// Static analysis of the signal definitions (signals/fr.yaml).
 //
 // Sections 1-4 are correctness checks: every line they print is worth a
 // look. Sections 5-6 are cross-reference listings that are "informative"
@@ -16,13 +16,12 @@ import fs from 'fs';
 import yaml from 'yaml';
 import { resolve } from 'node:path';
 
-import { color } from './lib/shared.mjs';
-import { ormPaths } from './lib/config.mjs';
+import { DEFAULT_SIGNALS_FILE, color, relToProject } from './lib/shared.mjs';
 
 const HELP = `
 Usage: node tools/check-yaml.mjs [file] [options]
 
-  file          YAML file to check (default: the one of the fork, see tools/config.json)
+  file          YAML file to check (default: ${relToProject(DEFAULT_SIGNALS_FILE)})
 
 Options:
   --verbose, -v  Also list sections 5 and 6 in full (shared icon paths,
@@ -245,13 +244,7 @@ async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) { console.log(HELP); return 0; }
 
-  let yamlFile;
-  try {
-    yamlFile = opts.file ? resolve(opts.file) : ormPaths().yaml;
-  } catch (err) {
-    console.error(color.red(`ERROR: ${err.message}`));
-    return 1;
-  }
+  const yamlFile = opts.file ? resolve(opts.file) : DEFAULT_SIGNALS_FILE;
   if (!fs.existsSync(yamlFile)) {
     console.error(color.red(`ERROR: YAML file not found: ${yamlFile}`));
     return 1;

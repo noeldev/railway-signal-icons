@@ -704,7 +704,7 @@ const DEACTIVATED_LAYER = 'deactivated';
  *                                   Aspect name -> "+"-joined tokens.
  * @param {{cx: number, cy: number, width: number, height: number, thickness: number}} [job.deactivated]
  *                                   Cross drawn by the "deactivated" example
- *                                   layer (no file: the map overlays its own
+ *                                   layer (no file: render overlays its own
  *                                   cross, the example is for exampleIcon).
  * @param {string[][]} [job.examples]
  *                                   Layer lists flattened onto the base, named

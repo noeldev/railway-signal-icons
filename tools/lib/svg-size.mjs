@@ -1,8 +1,8 @@
 // svg-size.mjs
 // Display size (width/height attributes) of the root <svg> element. Source
 // icons have none: their viewBox holds the real dimensions in millimetres.
-// Export and resize set the size from the viewBox at a given scale, import
-// and optimize remove it.
+// Export and resize set the size from the viewBox at a given scale,
+// optimize removes it.
 // Only the opening tag is touched, every other byte is kept as is, so that
 // removing then setting the same size gives back the original file.
 

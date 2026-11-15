@@ -1,20 +1,21 @@
 // icon-composer.mjs
-// Builds one SVG from resolved signal features, laid out like the ORM map:
-// the icons of a feature are composited like proxy/js/ui.js layoutImages()
-// (center/top/bottom/left/right), the features of a row (inline features)
-// are placed side by side, vertically centered, with a 2 px gap (ui.js
-// generateImage()), and the rows of a node are stacked in one pile, bottom
-// first, centered, with a 2 px gap (proxy/js/styles.mjs icon-offset). Several scenes (nodes or tag sets) are drawn side by side,
-// each with its name below, and wrap to a new row past a maximum width.
-// Every row of scenes, scene and row of features is its own <g>, every icon a nested <svg>
-// keeping its own viewBox, its ids made unique within the document. Rows of scenes
-// can be split into pages of a fixed number of rows, one SVG document each.
+// Builds one SVG from resolved signal features: the icons of a feature are
+// composited by position (center/top/bottom/left/right, see layoutIcons),
+// the features of a row (inline features) are placed side by side,
+// vertically centered, with a 2 px gap, and the rows of a node are stacked
+// in one pile, bottom first, centered, with a 2 px gap. Several scenes
+// (nodes or tag sets) are drawn side by side, each with its name below, and
+// wrap to a new row past a maximum width. Every row of scenes, scene and
+// row of features is its own <g>, every icon a nested <svg> keeping its own
+// viewBox, its ids made unique within the document. Rows of scenes can be
+// split into pages of a fixed number of rows, one SVG document each.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { DOMParser, XMLSerializer } from '@xmldom/xmldom';
 
 import { scaledSize } from './svg-size.mjs';
+import { UNKNOWN_ICON } from './signal-matcher.mjs';
 
 const FEATURE_GAP = 2;
 const ROW_FEATURE_GAP = 2;
@@ -29,7 +30,8 @@ const LABEL_CHAR_WIDTH = 2.2;
 const LABEL_MIN_CHARS = 18;
 // Common fonts first: a bare sans-serif may resolve to a symbol font.
 const LABEL_FONT = 'Arial, Helvetica, DejaVu Sans, sans-serif';
-const DEACTIVATED_ICON = 'general/signal-deactivated';
+// St Andrew's cross drawn over a deactivated feature (tools/render-assets).
+const DEACTIVATED_ICON = 'signal-deactivated';
 
 // Soft shadow under each feature, so white edges stand out on a background.
 const SHADOW_FILTER = '<filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">'
@@ -46,27 +48,27 @@ function findIconFile(symbolRoots, id) {
 // viewBox at the map scale for a source icon, which has no width/height).
 function loadIcon(symbolRoots, id) {
   let file = findIconFile(symbolRoots, id);
-  // Not every signal type has its own "unknown" icon: use the generic one.
-  if (!file && id.startsWith('general/signal-unknown-')) file = findIconFile(symbolRoots, 'general/signal-unknown');
   // A missing file is drawn as the unknown signal icon, so the rest of the
   // node still renders.
   if (!file) {
     console.warn(`WARNING: icon not found: ${id}`);
-    file = findIconFile(symbolRoots, 'general/signal-unknown');
-    if (!file) throw new Error(`icon not found: ${id} (general/signal-unknown missing too)`);
+    file = findIconFile(symbolRoots, UNKNOWN_ICON);
+    if (!file) throw new Error(`icon not found: ${id} (${UNKNOWN_ICON} missing too)`);
   }
   const svg = new DOMParser().parseFromString(fs.readFileSync(file, 'utf8'), 'text/xml').documentElement;
   const width = parseFloat(svg.getAttribute('width'));
   const height = parseFloat(svg.getAttribute('height'));
   if (width && height) return { id, svg, width, height };
-  // Same rounding as export, so the image matches the map.
+  // Same rounding as export, so the image matches the exported icons.
   const [, , w, h] = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
   return { id, svg, ...scaledSize({ w, h }) };
 }
 
-// Port of ui.js layoutImages(): offsets of every image, the first one fixed.
-// Like the original, a "left" image is shifted by half its width only, and
-// the canvas keeps the accumulated size when it exceeds the bounding box.
+// Offsets of every image of a feature, the first one fixed: a "center"
+// image is centered on the images placed so far, the other positions add
+// the image on that side. A "left" image is shifted by half its width only,
+// and the canvas keeps the accumulated size when it exceeds the bounding
+// box.
 function layoutIcons(icons) {
   let width = icons[0].width;
   let height = icons[0].height;
@@ -264,13 +266,16 @@ function paginate(rows, pageRows) {
  * @param {Array<{name: string, rows: Array}>} scenes
  *                                     Rows (bottom first) come from groupRows().
  * @param {string[]} symbolRoots       Icon trees searched in order for each icon id.
- * @param {{scale: number, title: string, background: string|null, labels: boolean, maxWidth: number, pageRows: number}} options
+ * @param {{scale: number, title: string, background: string|null, labels: boolean, drawLabels: boolean, maxWidth: number, pageRows: number}} options
  *                                     A background also adds a shadow under each
- *                                     feature. maxWidth is in map pixels, 0 for one
- *                                     row; pageRows 0 for one page.
+ *                                     feature. labels lays out a name below each
+ *                                     scene, drawLabels false keeps its room but
+ *                                     leaves it blank (same pages without names).
+ *                                     maxWidth is in map pixels, 0 for one row;
+ *                                     pageRows 0 for one page.
  * @returns {string[]}                 One SVG document per page.
  */
-export function composeSvg(scenes, symbolRoots, { scale, title, background, labels, maxWidth, pageRows = 0 }) {
+export function composeSvg(scenes, symbolRoots, { scale, title, background, labels, drawLabels = true, maxWidth, pageRows = 0 }) {
   const deactivatedIcon = loadIcon(symbolRoots, DEACTIVATED_ICON);
   const laidOut = scenes.map((scene) => {
     const layout = layoutScene(scene.rows, symbolRoots, deactivatedIcon);
@@ -302,7 +307,8 @@ export function composeSvg(scenes, symbolRoots, { scale, title, background, labe
         const prefix = multiple ? `s${index}-` : '';
         parts.push(`<g id="scene-${index}"><title>${escapeXml(scene.name)}</title>`);
         parts.push(scene.draw(left + (scene.slot - scene.width) / 2, baseline - scene.height, prefix, featureAttrs));
-        scene.lines.forEach((line, lineIndex) => {
+        const lines = drawLabels ? scene.lines : [];
+        lines.forEach((line, lineIndex) => {
           const y = baseline + LABEL_TOP + (lineIndex + 1) * LABEL_LINE_HEIGHT - 1;
           parts.push(`<text x="${left + scene.slot / 2}" y="${y}" font-family="${LABEL_FONT}" font-size="${LABEL_SIZE}" text-anchor="middle" fill="#333">${escapeXml(line)}</text>`);
         });

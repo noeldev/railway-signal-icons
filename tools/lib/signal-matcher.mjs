@@ -1,31 +1,33 @@
 // signal-matcher.mjs
-// Resolves the signal features of one OSM node the way the ORM import does
-// (import/sql/signal_features.sql.mjs): per signal type, the first matching
-// feature of the YAML wins, a feature is only drawn for its own (first)
-// type (and subtype, types[].subtypes), and all features of the node form
-// one pile ordered by rank (their
-// position in the YAML), lowest rank at the bottom. Inline features
-// (features[].inline) are merged, INLINE_ROW_LENGTH at a time, into rows
-// drawn side by side. The map shows the first MAX_FEATURES rows of the pile,
-// filtered by the selected categories.
+// Resolves the signal features of one OSM node from the signal definitions
+// (signals/fr.yaml): per signal type, the first matching feature wins, a
+// feature is only drawn for its own (first) type (and subtype,
+// types[].subtypes), and all features of the node form one pile ordered by
+// rank (their position in the file), lowest rank at the bottom. Inline
+// features (features[].inline) are merged, INLINE_ROW_LENGTH at a time,
+// into rows drawn side by side. The first MAX_FEATURES rows of the pile are
+// drawn, filtered by the selected categories.
 
 import fs from 'node:fs';
 import yaml from 'yaml';
 
-/** Features drawn by the map per node (feature0 to feature11). */
+/** Rows of features drawn per node. */
 export const MAX_FEATURES = 12;
 
-/** Inline features drawn side by side per row (INLINE_ROW_LENGTH of the import). */
+/** Inline features drawn side by side per row. */
 export const INLINE_ROW_LENGTH = 2;
 
-/** Loads the signal YAML: types, tag value types and features. */
+/** Icon of a signal no feature matches (tools/render-assets). */
+export const UNKNOWN_ICON = 'signal-unknown';
+
+/** Loads the signal definitions: types, tag value types and features. */
 export function loadSignalConfig(yamlPath) {
   const config = yaml.parse(fs.readFileSync(yamlPath, 'utf8'));
   const types = config.types;
-  // Like the import: the signal type of a feature is the first type (in
-  // types order) whose tag the feature carries.
+  // The signal type of a feature is the first type (in types order) whose
+  // tag the feature carries.
   const signalTypeOf = (feature) => types.find(({ type }) => feature.tags.some((tag) => tag.tag === `railway:signal:${type}`))?.type;
-  // Feature columns of the import: one per type, plus one per subtype.
+  // Signal slots of a node: one per type, plus one per subtype.
   const columns = types.flatMap((type) => [
     { ...type, subtype: null },
     ...(type.subtypes ?? []).map((subtype) => ({ ...type, subtype })),
@@ -140,7 +142,7 @@ function featureSubtype(config, feature, type) {
 
 const unknownEntry = (type, category) => ({
   type, category, description: `Unknown signal (${type})`, rank: null,
-  icons: [{ id: `general/signal-unknown-${type}`, position: 'center' }],
+  icons: [{ id: UNKNOWN_ICON, position: 'center' }],
 });
 
 /**
@@ -182,14 +184,13 @@ export function matchSignals(config, tags) {
   }
 
   if (pile.length === 0 && tags.railway === 'signal') {
-    pile.push({ ...unknownEntry(null, 'other'), description: 'Unknown signal', icons: [{ id: 'general/signal-unknown', position: 'center' }], deactivated: false });
+    pile.push({ ...unknownEntry(null, 'other'), description: 'Unknown signal', deactivated: false });
   }
   return pile.sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
 }
 
 /**
- * Merges the inline features of a pile into rows, like the import: per
- * deactivation, inline features are taken INLINE_ROW_LENGTH at a time in
+ * Merges the inline features of a pile into rows: per deactivation, inline features are taken INLINE_ROW_LENGTH at a time in
  * rank order, whatever their category. A row takes the rank and the
  * category of its first feature.
  * @returns {Array<{category: string, deactivated: boolean, rank: number|null, members: Array}>}

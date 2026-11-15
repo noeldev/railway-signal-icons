@@ -1,36 +1,53 @@
 # Tools
 
 Command-line tools for the railway signal icons: auditing the SVGs,
-static-checking the signal YAML of the OpenRailwayMap-vector fork,
-preparing icons for the sprite build, exporting them into the fork with
-their display size, rendering signals laid out like the map, and generating
-the digit/number overlay SVGs used by the speed/length/vehicle-count plates
-and the layered light signal icons.
+static-checking the signal definitions, optimizing the icons, rendering
+signals from OSM nodes or tag sets, exporting the icons with their display
+size for a project using them, and generating the digit/number overlay SVGs
+used by the speed/length/vehicle-count plates and the layered light signal
+icons.
+
+Everything the tools need is in this repository: the icons (`icons/`), the
+signal definitions (`signals/`) and the icons of the renderer itself
+(`tools/render-assets/`).
+
+## Signal definitions
+
+`signals/fr.yaml` says how the OSM tags of a signal map to icons. It is
+read by `render` and checked by `check`:
+
+| Section | Content |
+|---|---|
+| `tags` | the tags read by the features, with their value type (`array`: values separated by `;`, `boolean`) |
+| `types` | the signal types (`railway:signal:<type>`), their category, and their subtypes (`railway:signal:<type>:<subtype>`, a signal of its own) |
+| `features` | one entry per signal: the tags it matches (`tags`) and its icon layers (`icon`), each layer being a fixed icon (`default`) or chosen from a tag value (`match`/`cases`), with a `position` (`center` by default, `top`, `bottom`, `left`, `right`) |
+
+Per signal type (and subtype) of a node, the first matching feature is
+drawn. The order of the features is also the drawing order of the signals
+of a node, from the bottom to the top. `inline: true` draws a feature side
+by side with the next inline one (e.g. the single light boxes).
 
 ## Configuration
 
-`config.json` gives the location of the OpenRailwayMap-vector fork, either
-absolute or relative to the project root:
+`config.json` only holds the default target of `export` and `resize`: the
+icon tree of the project using the icons, either absolute or relative to
+the project root. It is not needed by the other commands, and `--target`
+replaces it.
 
 ```json
 {
-  "ormRoot": "../OpenRailwayMap-vector"
+  "exportTarget": "../OpenRailwayMap-vector/symbols"
 }
 ```
-
-The fork provides the signal YAML (`check`, `render`), the icons that are
-not in `icons/` (`general/...`, other countries) for `render`, and receives
-the icons from `export` (`<fork>/symbols`). The other commands only work on
-`icons/`.
 
 ## Source icons and exported icons
 
 A source icon (`icons/<country>/...`) only has a `viewBox`, in millimetres
 (1 unit = 1 mm of the real signal). It has no `width`/`height`: `export`
 sets them from the `viewBox` at the map scale (`MAP_SCALE_PERCENT` in
-`lib/shared.mjs`, 2.5 %) when it copies the icons into the fork, and
-`render` uses the same scale. The icons are only edited here; the fork
-holds exported copies.
+`lib/shared.mjs`, 2.5 %) when it copies the icons to the export target, and
+`render` uses the same scale. The icons are only edited here; the export
+target holds exported copies.
 
 ## Requirements
 
@@ -52,14 +69,13 @@ node tools/icons.mjs --help
 | Command    | Script               | Purpose                                             |
 |------------|-----------------------|------------------------------------------------------|
 | `audit`    | `audit-svg.mjs`       | HTML/text/JSON audit of `icons/fr`                  |
-| `check`    | `check-yaml.mjs`      | Static analysis of `signals_railway_signals.yaml`     |
+| `check`    | `check-yaml.mjs`      | Static analysis of `signals/fr.yaml`                 |
 | `optimize` | `optimize-svg.mjs`    | Text-to-path (Inkscape) + SVGO on `icons/fr`        |
 | `aspects`  | `generate-aspects.mjs`| Generate overlay SVGs (numbers, signal aspects) from templates |
 | `clean-templates` | `clean-templates.mjs` | Resolve leftover transforms on the aspect templates   |
-| `render`   | `render-node.mjs`     | Render OSM nodes or tag sets as SVG/PNG, laid out like the map |
-| `export`   | `export-icons.mjs`    | Copy `icons/` into the fork, with width/height from viewBox |
-| `resize`   | `resize-icons.mjs`    | Set width/height from viewBox on icons already in place (fork) |
-| `import`   | `import-icons.mjs`    | Copy fork icons into `icons/`, without width/height  |
+| `render`   | `render-node.mjs`     | Render OSM nodes or tag sets as SVG/PNG              |
+| `export`   | `export-icons.mjs`    | Copy `icons/` to the export target, with width/height from viewBox |
+| `resize`   | `resize-icons.mjs`    | Set width/height from viewBox on exported icons      |
 
 Each command can also be run directly (`node tools/audit-svg.mjs ...`);
 `icons.mjs` just saves having to remember which file does what.
@@ -87,7 +103,7 @@ flagged: a source icon only has its `viewBox`, `export` sets the size.
 ### check
 
 ```
-node tools/icons.mjs check                        # checks the YAML of the fork
+node tools/icons.mjs check                        # checks signals/fr.yaml
 node tools/icons.mjs check path/to/other.yaml      # checks a different file
 node tools/icons.mjs check --verbose               # also lists sections 5 and 6 in full
 ```
@@ -124,22 +140,22 @@ first modification: `tools/_backup/<subdir>/` for a `--subdir` run,
 node tools/icons.mjs render 123456789                      # node id, tags from the OSM API
 node tools/icons.mjs render 123456789 987654321            # several nodes side by side
 node tools/icons.mjs render 123456789 --png                # PNG instead of SVG
-node tools/icons.mjs render --tags-file tools/render-examples/compositions.json
-node tools/icons.mjs render --tags-file tools/render-examples/compositions.json --page-rows 2 --png
+node tools/icons.mjs render --tags-file compositions.json   # a file of tools/render-examples
+node tools/icons.mjs render --tags-file compositions.json --page-rows 2 --png
+node tools/icons.mjs render --tags-file compositions.json --page-rows 2 --png --background none --no-labels
 node tools/icons.mjs render 123456789 --tag railway:signal:main:states=FR:VL
 node tools/icons.mjs render --tag railway:signal:main=FR:C --tag railway:signal:main:form=light
 node tools/icons.mjs render 123456789 --category main,distant --scale 20 --background none
 ```
 
-Resolves the signals like the ORM import (`signal_features.sql.mjs`: per
-signal type, the first matching YAML feature wins; features ordered by
-their YAML position, lowest at the bottom) and lays them out like the map:
-icons composited by position as in `proxy/js/ui.js`, inline features
-(`inline: true` in the YAML, e.g. the single light boxes) drawn side by side,
-two per row, features and rows stacked in
-one centered pile with a 2 px gap, ORM's generic cross over deactivated
-features. In the console, `[category]` is the category the map filters the
-feature (or its row) under.
+Resolves the signals from `signals/fr.yaml` (per signal type, the first
+matching feature wins; features ordered by their position in the file,
+lowest at the bottom) and lays them out: the icons of a feature composited
+by position, inline features (`inline: true`, e.g. the single light boxes)
+drawn side by side, two per row, features and rows stacked in one centered
+pile with a 2 px gap, a St Andrew's cross over deactivated features. In
+the console, `[category]` is the category the feature (or its row) is
+filtered under.
 
 Scenes: every node id, every tag set of a `--tags-file`, is drawn side by
 side with its name below, which makes before/after or variant comparisons
@@ -165,13 +181,13 @@ comments allowed):
 }
 ```
 
-The YAML of the fork and the icons are read in place (uncommitted work
-included): an icon is taken from `icons/` first, then from the fork
-`symbols/` (`general/...`, other countries), each `--symbols` option
-replacing that list, in the order given. A source icon is drawn at the map
-scale, so the image is the same as with the exported icons;
-the output embeds a copy of every icon it uses, so it can be opened or
-shared on its own. Every scene and feature is its own `<g>` (the
+The definitions and the icons are read in place (uncommitted work
+included): an icon is taken from `icons/`, or from the trees given with
+`--symbols`, in the order given, then from `tools/render-assets/` (the
+unknown signal and the cross of a deactivated signal). A source icon is
+drawn at the map scale, so the image is the same as with the exported
+icons; the output embeds a copy of every icon it uses, so it can be opened
+or shared on its own. Every scene and feature is its own `<g>` (the
 feature description as `<title>`), every icon a nested `<svg>` whose ids
 are prefixed, so icons using the same ids (gradients `a`, `b`...) do not
 pick up each other's definitions.
@@ -181,21 +197,27 @@ the map): it sets the SVG width/height, i.e. the size it opens at, and
 the resolution of a PNG. The default background is a neutral grey with a
 soft shadow under each signal, since many icons have white edges;
 `--background none` makes it transparent, without shadow. A missing icon
-is reported and drawn as `general/signal-unknown`. A PNG is rendered with
+is reported and drawn as the unknown signal. A PNG is rendered with
 the template fonts of `tools/aspects/fonts`, so icons still holding
 `<text>` (not yet optimized) render with the SNCF digits.
 
 Ready-made tag files are in `tools/render-examples/`: `cibles.json` (every
 light signal target) and `compositions.json` (signals combined on one node),
 both objects of `name -> tags`, and `carre.txt` (the `key=value` form).
+A `--tags-file` not found as given (relative to the current folder) is
+read from that folder, so `--tags-file compositions.json` is enough.
 
-Like the map, a node shows one feature per signal type
+`--no-labels` leaves out the names below the scenes but keeps their room,
+so the pages hold the same scenes at the same places as with the names: for
+images published with their own captions (the signal compositions of the
+website: `--page-rows 2 --png --background none --no-labels`).
+
+A node shows one feature per signal type
 (`railway:signal:<type>` keys listed under `types`), the first matching
 section winning, a feature being drawn only for the first type it carries.
 All features of a node form a single pile of at most 12 (lowest YAML
 position first, unknown signals last); `--category` hides the features of
-the other categories (`types[].category`), like the signal filter of the
-map. The console lists the category of every feature, and what is not
+the other categories (`types[].category`). The console lists the category of every feature, and what is not
 shown and why. A section that also matches but only checks tags the drawn
 section checks too (e.g. the reporting plate without arrow, behind the one
 with arrow) is a fallback: it is listed only with `--verbose`. The image is
@@ -205,8 +227,8 @@ first scene (`--out` overrides both).
 Signals sharing a type (e.g. a B and a C TIV-D, both `speed_limit_distant`,
 or the R and Km signs) are drawn together when their subkeys are declared as
 subtypes of the type (`types[].subtypes`, e.g.
-`railway:signal:speed_limit_distant:fast` and `:railcar`): the import then
-has one feature column per subtype. Otherwise they need one section drawing
+`railway:signal:speed_limit_distant:fast` and `:railcar`): every subtype
+is then a signal of its own. Otherwise they need one section drawing
 them together, as the TVM stop marker does with the transition marker.
 `compositions.json` holds such nodes (e.g. R + Km + B and C TIV-D).
 
@@ -215,22 +237,21 @@ them together, as the TVM stop marker does with the transition marker.
 ```
 node tools/icons.mjs export --dry-run              # list the changes only
 node tools/icons.mjs export
-node tools/icons.mjs export --prune                # also delete fork icons without source
+node tools/icons.mjs export --prune                # also delete target icons without source
 node tools/icons.mjs export --target <dir> --scale 5
 ```
 
-Copies every icon of `icons/` into the fork (`<fork>/symbols`, or
-`--target`), at the same relative path, with `width`/`height` computed
-from its `viewBox` (scaled by `--scale` percent, 2.5 by default, rounded
-to the nearest 0.25) and written just before the `viewBox` attribute.
-Nothing else in the file changes. Only the files whose content changes are
-written, so a rerun leaves the fork untouched and its commits only hold
-real changes.
+Copies every icon of `icons/` to the export target (`--target`, or
+`exportTarget` of `config.json`), at the same relative path, with
+`width`/`height` computed from its `viewBox` (scaled by `--scale` percent,
+2.5 by default, rounded to the nearest 0.25) and written just before the
+`viewBox` attribute. Nothing else in the file changes. Only the files whose
+content changes are written, so a rerun leaves the target untouched and its
+commits only hold real changes.
 
-Fork icons of the exported country folders (e.g. `icons/fr`) that have
+Target icons of the exported country folders (e.g. `icons/fr`) that have
 no source icon (renamed or removed) are listed, and deleted with
-`--prune`. The other folders of the fork (`general/`, other countries) are
-never touched.
+`--prune`. The other folders of the target are never touched.
 
 Files whose name starts with `_` (e.g. `_spacer.svg`) are layout helpers,
 not icons: their width/height is set by hand, so `export` copies them as
@@ -247,24 +268,11 @@ node tools/icons.mjs resize --target <dir> --scale 5
 Sets `width`/`height` from the `viewBox` on icons already in place,
 without copying the source icons again: `export` does both, `resize` only
 changes the display size (same computation, shared in `lib/svg-size.mjs`).
-With no `--target`, it works on the fork folders of the countries present
-in `icons/` (e.g. `<fork>/symbols/fr`), never on `general/` or the other
-countries. Only the files whose content changes are written, and no backup
-is made since the fork is under version control. Layout helpers keep their
-size.
-
-### import
-
-```
-node tools/icons.mjs import                        # fr, keeps existing icons
-node tools/icons.mjs import --country fr --overwrite
-```
-
-Copies `<fork>/symbols/<country>` into `icons/<country>`, removing the
-`width`/`height` of every icon except the layout helpers. Used to create
-the source tree from the fork. An icon whose size was not the one `export`
-sets is reported, since that size will be reset. Existing source icons that
-differ are kept unless `--overwrite` is given: `icons/` is the reference.
+With no `--target`, it works on the folders of the countries present in
+`icons/` in the export target (e.g. `<exportTarget>/fr`), never on its
+other folders. Only the files whose content changes are written, and no
+backup is made: the target is expected to be under version control. Layout
+helpers keep their size.
 
 ### aspects
 
@@ -368,8 +376,8 @@ Job fields (besides `name`, `template`, `base`, `overlayDir`):
 | `deactivated` | optional | `{ cx, cy, width, height, thickness }`: St Andrew's cross drawn by the example-only layer `deactivated`, in base coordinates; the example viewBox is grown around the base center |
 | `examples` | optional | `[ [ "<layer>", ... ], ... ]`: layers flattened onto the base into `<group>/examples/<name>-<aspect>.svg` (parts are drawn but not named), used as the YAML `exampleIcon` |
 
-The map draws its own cross (`general/signal-deactivated`) over any
-feature whose `railway:signal:<type>:deactivated` is set; the "(Annule)"
+`render` draws its own cross (`tools/render-assets/signal-deactivated`)
+over any feature whose `railway:signal:<type>:deactivated` is set; the "(Annule)"
 YAML sections only draw the target unlit. The `deactivated` job field
 adds a cross to the `deactivated` examples (used as their `exampleIcon`),
 without writing a layer file.
@@ -519,28 +527,30 @@ against, unlike the others. Treat those filenames as not yet final.
 <project root>/
   icons/                           # ICONS_ROOT - the source icon tree
     fr/                            # DEFAULT_SVG_ROOT
+  signals/                         # SIGNALS_ROOT - the signal definitions
+    fr.yaml                        # DEFAULT_SIGNALS_FILE
   tools/
     icons.mjs                      # entry point
-    config.json                    # location of the OpenRailwayMap-vector fork
+    config.json                    # default target of export and resize
     audit-svg.mjs
     check-yaml.mjs
     optimize-svg.mjs
     export-icons.mjs
     resize-icons.mjs
-    import-icons.mjs
     generate-aspects.mjs
     clean-templates.mjs
     render-node.mjs
     render-examples/               # tag files for render
+    render-assets/                 # icons of the renderer (unknown signal, deactivated cross)
     lib/
       shared.mjs                   # PROJECT_ROOT / ICONS_ROOT / DEFAULT_* / MAP_SCALE_PERCENT / shared helpers
-      config.mjs                   # fork paths read from config.json
-      svg-size.mjs                 # width/height of the root <svg> (export, resize, import, optimize, render)
+      config.mjs                   # export target read from config.json
+      svg-size.mjs                 # width/height of the root <svg> (export, resize, optimize, render)
       svg-tidy.mjs                 # tidy pass shared by optimize and clean-templates
       audit-template.{mjs,html,css,js}
       svg-sprite.mjs               # audit: inline SVG sprite (hashed symbol ids)
-      signal-matcher.mjs           # render: YAML feature matching
-      icon-composer.mjs            # render: map-like icon layout
+      signal-matcher.mjs           # render: feature matching
+      icon-composer.mjs            # render: icon layout
       osm-api.mjs                  # render: node tags from the OSM API
     aspects/
       spec.json

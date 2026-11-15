@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 // export-icons.mjs
 //
-// Copies the source icons (icons/<country>/...) into the fork
-// (<fork>/symbols/<country>/...), with width/height set from the viewBox at
-// the map scale. Layout helper files (name starting with "_") are copied as
-// they are, their size being set by hand.
+// Copies the source icons (icons/<country>/...) into the icon tree of a
+// project using them (<target>/<country>/...), with width/height set from
+// the viewBox at the map scale. The target is --target, or "exportTarget"
+// in tools/config.json. Layout helper files (name starting with "_") are
+// copied as they are, their size being set by hand.
 //
-// Only files whose content changes are written, so a rerun leaves the fork
-// untouched. Fork icons with no source icon (renamed or removed sources) are
-// listed, and deleted with --prune. Only the country folders present in
-// icons/ are compared: the other icons of the fork are never touched.
+// Only files whose content changes are written, so a rerun leaves the
+// target untouched. Target icons with no source icon (renamed or removed
+// sources) are listed, and deleted with --prune. Only the country folders
+// present in icons/ are compared: the other icons of the target are never
+// touched.
 //
 // Usage:
 //   node tools/export-icons.mjs --dry-run
@@ -25,7 +27,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
 import { ICONS_ROOT, HELPER_FILE_PREFIX, MAP_SCALE_PERCENT, color, iconCountries, toPosix, walkFiles } from './lib/shared.mjs';
-import { ormPaths } from './lib/config.mjs';
+import { exportTarget } from './lib/config.mjs';
 import { sizedIcon } from './lib/svg-size.mjs';
 
 const SKIP_DIRS = ['_backup'];
@@ -33,10 +35,10 @@ const SKIP_DIRS = ['_backup'];
 const HELP = `
 Usage: node tools/export-icons.mjs [options]
 
-Copies icons/ into <fork>/symbols/ with width/height set from the viewBox.
+Copies icons/ into another icon tree, with width/height set from the viewBox.
 
 Options:
-  --target <dir>     Icon tree to write (default: <fork>/symbols from tools/config.json)
+  --target <dir>     Icon tree to write (default: "exportTarget" in tools/config.json)
   --scale <percent>  Scale applied to the viewBox (default: ${MAP_SCALE_PERCENT})
   --prune            Delete target icons that have no source icon
   --dry-run          List the changes without writing anything
@@ -86,7 +88,7 @@ async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) { console.log(HELP); return 0; }
 
-  const targetRoot = opts.target ?? ormPaths().symbols;
+  const targetRoot = exportTarget(opts.target);
   if (!existsSync(ICONS_ROOT)) {
     console.error(color.red(`ERROR: directory not found: ${ICONS_ROOT}`));
     return 1;

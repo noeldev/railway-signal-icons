@@ -22,6 +22,12 @@ export const ICONS_ROOT = join(PROJECT_ROOT, 'icons');
 /** Default SVG directory: <project>/icons/fr */
 export const DEFAULT_SVG_ROOT = join(ICONS_ROOT, 'fr');
 
+/** Signal definitions: <project>/signals, one file per country. */
+export const SIGNALS_ROOT = join(PROJECT_ROOT, 'signals');
+
+/** Default signal definitions: <project>/signals/fr.yaml */
+export const DEFAULT_SIGNALS_FILE = join(SIGNALS_ROOT, 'fr.yaml');
+
 /**
  * Display scale of the map icons, in percent of the viewBox: a source icon
  * has no width/height, export sets them from the viewBox at this scale, and

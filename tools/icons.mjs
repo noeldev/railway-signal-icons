@@ -15,7 +15,6 @@
 //   render           Run render-node.mjs
 //   export           Run export-icons.mjs
 //   resize           Run resize-icons.mjs
-//   import           Run import-icons.mjs
 //
 // Implementation note:
 //   spawnSync is used instead of spawn() or import(). It blocks until the
@@ -32,14 +31,13 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const COMMANDS = {
   'audit': { file: 'audit-svg.mjs', desc: 'HTML/text/JSON audit of icons/fr' },
-  'check': { file: 'check-yaml.mjs', desc: 'Static analysis of the YAML' },
+  'check': { file: 'check-yaml.mjs', desc: 'Static analysis of the signal definitions (signals/fr.yaml)' },
   'optimize': { file: 'optimize-svg.mjs', desc: 'Text-to-path + SVGO on icons/fr' },
   'aspects': { file: 'generate-aspects.mjs', desc: 'Generate overlay SVGs (numbers, signal aspects) from templates' },
   'clean-templates': { file: 'clean-templates.mjs', desc: 'Resolve leftover transforms on the aspect templates' },
-  'render': { file: 'render-node.mjs', desc: 'Render OSM nodes or tag sets as SVG/PNG (map layout)' },
-  'export': { file: 'export-icons.mjs', desc: 'Copy icons/ into the fork, with width/height from viewBox' },
-  'resize': { file: 'resize-icons.mjs', desc: 'Set width/height from viewBox on icons already in place (fork)' },
-  'import': { file: 'import-icons.mjs', desc: 'Copy fork icons into icons/, without width/height' },
+  'render': { file: 'render-node.mjs', desc: 'Render OSM nodes or tag sets as SVG/PNG' },
+  'export': { file: 'export-icons.mjs', desc: 'Copy icons/ into another icon tree, with width/height from viewBox' },
+  'resize': { file: 'resize-icons.mjs', desc: 'Set width/height from viewBox on exported icons' },
 };
 
 function printHelp() {

@@ -1,7 +1,9 @@
 # Railway signal icons
 
 Vector icons of railway signals, drawn to the scale of the real signals,
-with the tools that check them, render them and export them for map use.
+with the definitions that map OSM tags to them and the tools that check
+them, render them and export them for map use. The repository is
+self-contained.
 
 The icons were first drawn for the French railway signalling of
 [OpenRailwayMap-vector](https://github.com/hiddewie/OpenRailwayMap-vector),
@@ -31,11 +33,17 @@ with both.
 Files whose name starts with `_` (e.g. `_spacer.svg`) are layout helpers,
 not icons.
 
+## Signal definitions
+
+`signals/fr.yaml` says which icons a signal is made of, from its OSM tags
+(`railway:signal:*`). The renderer reads it to draw the signals of an OSM
+node or of a set of tags.
+
 ## Tools
 
 The `tools/` folder holds the command-line tools (Node.js): audit, SVG
-optimization, rendering of OSM nodes or tag sets laid out like the map, and
-export into an OpenRailwayMap-vector fork. See [tools/README.md](tools/README.md).
+optimization, check of the signal definitions, rendering of OSM nodes or
+tag sets, and export of the icons with a display size. See [tools/README.md](tools/README.md).
 
 ```
 cd tools
@@ -49,8 +57,8 @@ node icons.mjs --help
 2. `node tools/icons.mjs optimize --subdir <family>` (text to paths, SVGO).
 3. `node tools/icons.mjs audit` to review them.
 4. `node tools/icons.mjs render ...` to check them in signal compositions.
-5. `node tools/icons.mjs export` to copy them into the fork, then commit
-   them there.
+5. `node tools/icons.mjs export` to copy them into a project using them,
+   then commit them there.
 
 ## License
 
