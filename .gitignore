@@ -16,3 +16,6 @@ tools/_backup/
 tools/audit-svg.html
 /*.png
 /*.svg
+
+# Comparison report written by compare
+tools/compare-icons.html

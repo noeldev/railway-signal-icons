@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 870 365">
+  <g id="box">
+    <!-- Housing and front -->
+    <rect x="0" y="0" width="870" height="365" fill="#999" />
+    <rect x="10" y="15" width="850" height="350" fill="#1a1a1a" />
+    <!-- Displays -->
+    <rect x="60" y="65" width="750" height="250" fill="#484c63" />
+  </g>
+  <!-- Aspects: one part per lit cell, left to right -->
+  <g class="part" id="T">
+    <rect x="60" y="65" width="250" height="250" fill="#353939" />
+    <g fill="#f2ecd9">
+      <rect x="113" y="103" width="144" height="30" />
+      <rect x="170" y="133" width="30" height="144" />
+    </g>
+  </g>
+  <g class="part" id="SLD">
+    <rect x="310" y="65" width="250" height="250" fill="#353939" />
+    <rect x="325" y="80" width="105" height="220" fill="#f2ecd9" />
+    <rect x="440" y="80" width="105" height="220" fill="#66996d" />
+  </g>
+  <g class="part" id="C">
+    <rect x="560" y="65" width="250" height="250" fill="#353939" />
+    <g fill="#f2ecd9">
+      <rect x="575" y="80" width="105" height="105" />
+      <rect x="690" y="195" width="105" height="105" />
+    </g>
+    <g fill="#c00">
+      <rect x="690" y="80" width="105" height="105" />
+      <rect x="575" y="195" width="105" height="105" />
+    </g>
+  </g>
+</svg>

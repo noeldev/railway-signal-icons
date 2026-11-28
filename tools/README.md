@@ -72,6 +72,8 @@ node tools/icons.mjs --help
 | `check`    | `check-yaml.mjs`      | Static analysis of `signals/fr.yaml`                 |
 | `optimize` | `optimize-svg.mjs`    | Text-to-path (Inkscape) + SVGO on `icons/fr`        |
 | `aspects`  | `generate-aspects.mjs`| Generate overlay SVGs (numbers, signal aspects) from templates |
+| `boxes`    | `generate-boxes.mjs`  | Create or refresh the light box drawings of the box templates |
+| `compare`  | `compare-icons.mjs`   | HTML report comparing new icons with the current ones |
 | `clean-templates` | `clean-templates.mjs` | Resolve leftover transforms on the aspect templates   |
 | `render`   | `render-node.mjs`     | Render OSM nodes or tag sets as SVG/PNG              |
 | `export`   | `export-icons.mjs`    | Copy `icons/` to the export target, with width/height from viewBox |
@@ -278,6 +280,51 @@ helpers keep their size.
 
 See the dedicated section below.
 
+### compare
+
+HTML report comparing newly generated icons with the current ones before
+copying them over: each icon shown once, current and new versions side by
+side at the same scale, an overlay drawn over its base box (the icon named
+after its folder: `boxes/double/D_left.svg` over `boxes/double.svg`).
+Statuses: changed, new, only in current (hand-drawn or no longer
+generated), identical; the report filters on status and path.
+
+```
+node tools/icons.mjs aspects --group boxes                     # prints the temp folder
+node tools/icons.mjs compare --new <temp folder>               # writes tools/compare-icons.html
+node tools/icons.mjs compare --new <dir> --old icons/fr --out report.html
+```
+
+The text of icons not yet optimized (TIV-R digits, GIVRE...) is drawn
+with the fonts of `tools/aspects/fonts`, embedded in the report, whatever
+is installed on the computer. Icons are compared as files: a generated icon
+not yet optimized differs from its optimized version even when it looks the
+same.
+
+### boxes
+
+Creates the box templates of the light boxes (TI66) in
+`tools/aspects/templates/boxes/`, from `tools/boxes/spec.json`: every
+display is 450 or 250 high, and the housing, bolts and mounting base follow
+from the shared frame geometry. The box drawing of a template is its
+`<g id="box">` group, made of plain `rect` and `circle` elements.
+
+A template is created once, with the box alone, and is the reference from
+then on: its parts (letters, symbols, aspects) are drawn by hand, and an
+existing template is never touched unless `--refresh` is given. A refresh
+replaces only the box group and the root `viewBox` (e.g. after a change of
+the frame geometry) and keeps the rest. A box drawn by several templates
+(`TIV-R` and `TIV-R_open`) lists them in its `templates` entry. The icons
+are then produced from the templates by `aspects`, which never draws a box
+itself.
+
+```
+node tools/icons.mjs boxes                                          # create the missing templates, into a temp folder
+node tools/icons.mjs boxes --only RLI                                # one box
+node tools/icons.mjs boxes --out tools/aspects/templates/boxes       # write them into the templates folder
+node tools/icons.mjs boxes --refresh --only SLD --out tools/aspects/templates/boxes   # rebuild a box group
+```
+
 ## Regenerating the aspect overlays
 
 "Aspects" are the per-value SVGs a plate or board needs: a `TIV-D_B_{90}.svg`
@@ -307,10 +354,14 @@ A template is a normal SVG containing the plate's shape plus one or more
 placeholder `<text>` elements (whatever value they currently show is
 irrelevant - it's replaced for every generated file).
 
+The light box templates (`boxes/`) hold their box drawing in a
+`<g id="box">` group maintained by `boxes` (see above); the rest is drawn
+by hand.
+
 #### What a job does
 
 `spec.json` is `{ "jobs": [...] }`. Each job names one template and the set
-of values to render it with. A job runs in one of five modes:
+of values to render it with. A job runs in one of seven modes:
 
 | Mode (`job.mode`) | Produces | Used for |
 |---|---|---|
@@ -318,7 +369,9 @@ of values to render it with. A job runs in one of five modes:
 | `digits` | one shape-only base, plus one overlay per value with *all* its digits set at once | a template that spells a number out as several separately-positioned `<text>` elements instead of one multi-character tspan, for a family that still needs the shape/number split (base+overlay) |
 | `fused` | one self-contained file per value (shape + number together), plus an optional shape-only "empty"/placeholder base | a family whose YAML icon has only one state, so a separate base+overlay pair would be pointless (e.g. the `L...` train-length plates). Works with a single `<text>` element (whole value as one string) or several (one digit per element, left-to-right by x position, same per-element assignment as `digits` mode - e.g. the SNCF-Lightbox box digit displays) - the difference from `digits` is that the shape is never stripped out, so each value's file is complete and self-contained |
 | `lights` | one all-unlit base, one layer per aspect and per optional part, plus flattened examples | light signal targets: every signal type drawn on the same target (Carre, Carre violet, Semaphore...) shares the same base and layers. See "Light signal targets" below |
-| `compose` | one example file flattening existing icons of the symbols tree (`--symbols`, default `icons/fr`), each layer centered on the first | the `exampleIcon` of a feature whose icon is only a stack of layers (e.g. a lightbox and its lettering): `{ "name", "mode": "compose", "layers": [ "boxes/double", "boxes/double/D_left", ... ] }` |
+| `parts` | the template without its parts as the base, plus one overlay per `<g class="part" id="...">` group, named after its id | a light box and what its displays can show (the T, SLD and C cells of the TLC), each part drawn in place on the box; a template with no part gives its base alone (SLD, GIVRE): `{ "name", "mode": "parts", "template": "boxes/TLC.svg", "base": "boxes/TLC", "overlayDir": "boxes/TLC" }`. See "Light box parts" below |
+| `matrix` | one overlay per glyph per slot, each lit dot a square `rect` | a dot-matrix display (the TIP digits): glyphs drawn as ASCII art in the job, `"1": [ "...#.", "..##.", ... ]` with `#` lit and `.` dark, plus `dot` (side), `pitch` (`[x, y]` between dots), `slots` (`{ "left": [x, y], ... }`, top-left corner of each grid) and `fill`; the template only gives the viewBox |
+| `compose` | one example file flattening icons generated by the same run, or else existing icons of the symbols tree (`--symbols`, default `icons/fr`), each layer centered on the first | the `exampleIcon` of a feature whose icon is only a stack of layers (e.g. a lightbox and its lettering): `{ "name", "mode": "compose", "layers": [ "boxes/double", "boxes/double/D_left", ... ] }` |
 
 Job fields:
 
@@ -349,6 +402,22 @@ rendered brace-wrapped, e.g. `50` -> `{50}`, matching the on-disk naming
 convention the renderer expects), `{slot}` (slot name). Most families use
 the value-last default (`TIV-D_B_{100}`), but some put it first instead
 (`fileName: "{v}{name}"` for the V signs: `{5}V`).
+
+#### Light box parts (`mode: "parts"`)
+
+A part is a `<g class="part" id="...">` group of a box template, drawn in
+place on its display. Its file is named after its id, or after its
+`data-name` attribute when the name is not a valid id (`TLD_{2}`).
+
+A box whose displays show the same parts draws each part once, on its
+first display, and the job writes it for every display listed in `slots`
+(`{ "left": [ 0, 0 ], "right": [ 360, 0 ] }`: offset of each display), as
+`<name>_<slot>`. A part shown on some displays only lists them in
+`data-slots` (`data-slots="right"`); two parts can share a name for
+different slots, e.g. a symbol mirrored on the right display (`TIDD`).
+`partsFrom` adds the parts of other templates drawn for the same display:
+the double box shows the parts of the single box, less those listed in
+`exclude` (the B board).
 
 #### Light signal targets (`mode: "lights"`)
 
@@ -538,6 +607,8 @@ against, unlike the others. Treat those filenames as not yet final.
     export-icons.mjs
     resize-icons.mjs
     generate-aspects.mjs
+    generate-boxes.mjs
+    compare-icons.mjs
     clean-templates.mjs
     render-node.mjs
     render-examples/               # tag files for render
@@ -552,9 +623,16 @@ against, unlike the others. Treat those filenames as not yet final.
       signal-matcher.mjs           # render: feature matching
       icon-composer.mjs            # render: icon layout
       osm-api.mjs                  # render: node tags from the OSM API
+      box-builder.mjs              # boxes: light box drawing
+      report-template.mjs          # HTML report loader (compare)
+      compare-template.{html,css,js}
+      font-faces.mjs               # compare: fonts embedded in the report
+    font/                          # SNCF Lightbox font sources and builder (Python, see font/README.md)
     aspects/
       spec.json
       templates/{signs,boards,boxes,signals}/*.svg
+    boxes/
+      spec.json                    # light box geometry (boxes)
     _backup/                       # created by `optimize`, gitignored
 ```
 

@@ -11,6 +11,8 @@
 //   check            Run check-yaml.mjs
 //   optimize         Run optimize-svg.mjs
 //   aspects          Run generate-aspects.mjs
+//   boxes            Run generate-boxes.mjs
+//   compare          Run compare-icons.mjs
 //   clean-templates  Run clean-templates.mjs
 //   render           Run render-node.mjs
 //   export           Run export-icons.mjs
@@ -34,6 +36,8 @@ const COMMANDS = {
   'check': { file: 'check-yaml.mjs', desc: 'Static analysis of the signal definitions (signals/fr.yaml)' },
   'optimize': { file: 'optimize-svg.mjs', desc: 'Text-to-path + SVGO on icons/fr' },
   'aspects': { file: 'generate-aspects.mjs', desc: 'Generate overlay SVGs (numbers, signal aspects) from templates' },
+  'boxes': { file: 'generate-boxes.mjs', desc: 'Create or refresh the light box drawings of the box templates' },
+  'compare': { file: 'compare-icons.mjs', desc: 'HTML report comparing new icons with the current ones' },
   'clean-templates': { file: 'clean-templates.mjs', desc: 'Resolve leftover transforms on the aspect templates' },
   'render': { file: 'render-node.mjs', desc: 'Render OSM nodes or tag sets as SVG/PNG' },
   'export': { file: 'export-icons.mjs', desc: 'Copy icons/ into another icon tree, with width/height from viewBox' },

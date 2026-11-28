@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 865 660">
+  <g id="box">
+    <!-- Housing and front -->
+    <rect x="0" y="0" width="865" height="575" fill="#999" />
+    <rect x="10" y="25" width="845" height="550" fill="#000" />
+    <!-- Displays -->
+    <rect x="60" y="75" width="385" height="450" fill="#484c63" />
+    <rect x="495" y="75" width="310" height="450" fill="#484c63" />
+    <!-- Bolts -->
+    <g fill="#999">
+      <circle cx="157.5" cy="55" r="4" />
+      <circle cx="157.5" cy="545" r="4" />
+      <circle cx="347.5" cy="55" r="4" />
+      <circle cx="347.5" cy="545" r="4" />
+      <circle cx="570" cy="55" r="4" />
+      <circle cx="570" cy="545" r="4" />
+      <circle cx="730" cy="55" r="4" />
+      <circle cx="730" cy="545" r="4" />
+      <circle cx="40" cy="135" r="4" />
+      <circle cx="40" cy="300" r="4" />
+      <circle cx="40" cy="465" r="4" />
+      <circle cx="825" cy="135" r="4" />
+      <circle cx="825" cy="300" r="4" />
+      <circle cx="825" cy="465" r="4" />
+      <circle cx="470" cy="135" r="4" />
+      <circle cx="470" cy="300" r="4" />
+      <circle cx="470" cy="465" r="4" />
+    </g>
+    <!-- Mounting base -->
+    <rect x="1" y="576" width="863" height="83" fill="#999" stroke="#666" stroke-width="2" />
+    <g fill="#333">
+      <circle cx="45" cy="595" r="5" />
+      <circle cx="45" cy="640" r="5" />
+      <circle cx="820" cy="595" r="5" />
+      <circle cx="820" cy="640" r="5" />
+    </g>
+  </g>
+  <!-- No speed shown: the lit bar on the right display -->
+  <rect x="521" y="82" width="36" height="436" fill="#eeab5f" />
+</svg>

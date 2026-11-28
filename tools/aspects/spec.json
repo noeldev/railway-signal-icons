@@ -209,6 +209,117 @@
     },
 
     {
+      "name": "single",
+      "_source": "TI66 box, one 310 x 450 display - its parts are also shown by the double box",
+      "mode": "parts",
+      "template": "boxes/single.svg",
+      "base": "boxes/single",
+      "overlayDir": "boxes/single"
+    },
+    {
+      "name": "double",
+      "_source": "TI66 box, two 310 x 450 displays - every part, its own and the single box's but the B board, drawn on the left display and written for each display as {name}_left / {name}_right",
+      "mode": "parts",
+      "template": "boxes/double.svg",
+      "partsFrom": [ "boxes/single.svg" ],
+      "exclude": [ "B" ],
+      "slots": { "left": [ 0, 0 ], "right": [ 360, 0 ] },
+      "base": "boxes/double",
+      "overlayDir": "boxes/double"
+    },
+    {
+      "name": "medium",
+      "_source": "TI66 box, one 750 x 450 display",
+      "mode": "parts",
+      "template": "boxes/medium.svg",
+      "base": "boxes/medium",
+      "overlayDir": "boxes/medium"
+    },
+    {
+      "name": "wide",
+      "_source": "TI66 box, one 1040 x 450 display",
+      "mode": "parts",
+      "template": "boxes/wide.svg",
+      "base": "boxes/wide",
+      "overlayDir": "boxes/wide"
+    },
+    {
+      "name": "TLD",
+      "_source": "TI66 box, six 145 x 250 displays",
+      "mode": "parts",
+      "template": "boxes/TLD.svg",
+      "base": "boxes/TLD",
+      "overlayDir": "boxes/TLD"
+    },
+    {
+      "name": "TLC",
+      "_source": "TI66 box, one 750 x 250 display - one part per aspect cell (T, SLD, C)",
+      "mode": "parts",
+      "template": "boxes/TLC.svg",
+      "base": "boxes/TLC",
+      "overlayDir": "boxes/TLC"
+    },
+    {
+      "name": "RLI",
+      "_source": "TI66 box, one 920 x 250 display - no overlay",
+      "mode": "parts",
+      "template": "boxes/RLI.svg",
+      "base": "boxes/RLI"
+    },
+    {
+      "name": "TIV-R_open",
+      "_source": "TIV-R Mobile with no speed shown, 2-digit box - no overlay",
+      "mode": "parts",
+      "template": "boxes/TIV-R_open.svg",
+      "base": "boxes/TIV-R_open"
+    },
+    {
+      "name": "TIV-R_open_wide",
+      "_source": "TIV-R Mobile with no speed shown, 3-digit box - no overlay",
+      "mode": "parts",
+      "template": "boxes/TIV-R_open_wide.svg",
+      "base": "boxes/TIV-R_open_wide"
+    },
+    {
+      "name": "SLD",
+      "_source": "TI66 box, one 400 x 450 display with its two lamps - no overlay",
+      "mode": "parts",
+      "template": "boxes/SLD.svg",
+      "base": "boxes/SLD"
+    },
+    {
+      "name": "GIVRE",
+      "_source": "TI66 box, one 1090 x 450 display with its lettering - no overlay",
+      "mode": "parts",
+      "template": "boxes/GIVRE.svg",
+      "base": "boxes/GIVRE"
+    },
+    {
+      "name": "TIP",
+      "_source": "TIP digit on either display of the double box, railway:signal:minor=FR:TIP, railway:signal:minor:caption - 5 x 7 dot matrix",
+      "mode": "matrix",
+      "template": "boxes/double.svg",
+      "overlayDir": "boxes/double",
+      "fileName": "{name}_{v}_{slot}",
+      "fill": "#eeab5f",
+      "dot": 52,
+      "pitch": [ 56, 58 ],
+      "slots": { "left": [ 77, 100 ], "right": [ 437, 100 ] },
+      "glyphs": {
+        "0": [ ".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###." ],
+        "1": [ "...#.", "..##.", ".#.#.", "...#.", "...#.", "...#.", "...#." ],
+        "2": [ ".###.", "#...#", "....#", "..##.", ".#...", "#....", "#####" ],
+        "3": [ ".###.", "#...#", "....#", "..##.", "....#", "#...#", ".###." ],
+        "4": [ "...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#." ],
+        "5": [ "####.", "#....", "#....", "####.", "....#", "....#", ".###." ],
+        "6": [ ".###.", "#....", "#....", "####.", "#...#", "#...#", ".###." ],
+        "7": [ "#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..." ],
+        "8": [ ".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###." ],
+        "9": [ ".###.", "#...#", "#...#", ".####", "....#", "....#", ".###." ]
+      }
+    },
+
+    {
       "name": "L",
       "_source": "railway:signal:stop:any:length, regex ^(75|80|90|110|115|120|130|140|150|160|170|200|220|225|245|260|410|480)$ - matches 'fr/signs/L/L{}'",
       "mode": "fused",
@@ -620,6 +731,11 @@
       "name": "Imp",
       "mode": "compose",
       "layers": [ "boxes/medium", "boxes/medium/Imp" ]
+    },
+    {
+      "name": "TLC",
+      "mode": "compose",
+      "layers": [ "boxes/TLC", "boxes/TLC/C" ]
     },
     {
       "name": "SLM",

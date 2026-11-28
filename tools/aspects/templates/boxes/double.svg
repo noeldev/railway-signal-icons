@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 790 660">
+  <g id="box">
+    <!-- Housing and front -->
+    <rect x="0" y="0" width="790" height="575" fill="#999" />
+    <rect x="10" y="25" width="770" height="550" fill="#000" />
+    <!-- Displays -->
+    <rect x="60" y="75" width="310" height="450" fill="#484c63" />
+    <rect x="420" y="75" width="310" height="450" fill="#484c63" />
+    <!-- Bolts -->
+    <g fill="#999">
+      <circle cx="135" cy="55" r="4" />
+      <circle cx="135" cy="545" r="4" />
+      <circle cx="295" cy="55" r="4" />
+      <circle cx="295" cy="545" r="4" />
+      <circle cx="495" cy="55" r="4" />
+      <circle cx="495" cy="545" r="4" />
+      <circle cx="655" cy="55" r="4" />
+      <circle cx="655" cy="545" r="4" />
+      <circle cx="40" cy="135" r="4" />
+      <circle cx="40" cy="300" r="4" />
+      <circle cx="40" cy="465" r="4" />
+      <circle cx="750" cy="135" r="4" />
+      <circle cx="750" cy="300" r="4" />
+      <circle cx="750" cy="465" r="4" />
+      <circle cx="395" cy="135" r="4" />
+      <circle cx="395" cy="300" r="4" />
+      <circle cx="395" cy="465" r="4" />
+    </g>
+    <!-- Mounting base -->
+    <rect x="1" y="576" width="788" height="83" fill="#999" stroke="#666" stroke-width="2" />
+    <g fill="#333">
+      <circle cx="45" cy="595" r="5" />
+      <circle cx="45" cy="640" r="5" />
+      <circle cx="745" cy="595" r="5" />
+      <circle cx="745" cy="640" r="5" />
+    </g>
+  </g>
+  <!-- Parts drawn on the left display, written for each display (see the job slots); the parts of the single box are added -->
+  <g class="part" id="TIDD" data-slots="left">
+    <path fill="#eeab5f" d="m 108.74,83.65 l 181.92,183.95 l -0.12,0.12 l 71.57,72.17 l 0,176.43 l -57.95,0 l 0,-152.44 l -236.28,-238.93 z" />
+  </g>
+  <g class="part" id="TIDD-right" data-name="TIDD" data-slots="right">
+    <path fill="#eeab5f" d="M 321.26,83.65 L 139.34,267.61 l 0.12,0.12 l -71.57,72.17 l 0,176.43 l 57.95,0 l 0,-152.44 l 236.28,-238.93 z" />
+  </g>
+  <g class="part" id="TLD-2" data-name="TLD_{2}" data-slots="right">
+    <path fill="#eeab5f" d="M 147.03,468.89 q -1.77,2.94 1.18,2.94 l 184.78,0 q 5.88,0 5.88,5.88 l 0,24.72 q 0,5.88 -5.88,5.88 L 98.19,508.32 q -5.88,0 -5.88,-5.88 l 0,-24.72 q 0,-4.12 2.94,-7.06 q 20.01,-23.54 90.03,-110.63 l 43.55,-54.14 Q 284.14,235.86 284.14,197.02 q 0,-31.19 -21.18,-50.02 t -55.32,-18.83 q -33.54,0 -54.14,19.42 q -20.6,18.83 -20.01,50.02 l 0,18.24 q 0,5.88 -5.88,5.88 l -30.6,0 q -5.88,0 -5.88,-5.88 l 0,-23.54 q 1.18,-45.31 33.54,-72.97 q 32.95,-27.66 82.97,-27.66 q 35.31,0 62.38,13.53 t 41.78,37.66 q 14.71,23.54 14.71,53.55 q 0,50.02 -55.32,120.63 q -28.83,37.07 -111.22,136.52 z" />
+  </g>
+</svg>

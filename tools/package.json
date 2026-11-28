@@ -12,6 +12,8 @@
     "export:dry": "node export-icons.mjs --dry-run",
     "resize": "node resize-icons.mjs",
     "aspects": "node generate-aspects.mjs",
+    "boxes": "node generate-boxes.mjs",
+    "compare": "node compare-icons.mjs",
     "render": "node render-node.mjs"
   },
   "dependencies": {

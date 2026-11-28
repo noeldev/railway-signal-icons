@@ -1,0 +1,42 @@
+{
+  "_comment": "Light box (TI66) drawings, written by generate-boxes.mjs into the <g id=\"box\"> group of a box template (tools/aspects/templates/boxes) when the template is created, or with --refresh. Units are millimetres of the real box: every display is 450 or 250 high. The rest of a template is hand-authored and always kept.",
+
+  "_frame": "Shared housing geometry: side and top borders of the grey housing, black margin around the displays, gap between two displays, height of the mounting base under the housing, distance from the displays to the bolts of the margin (a little less than half the margin, as on the real boxes), and bolt radii.",
+  "frame": {
+    "side": 10,
+    "top": 25,
+    "margin": 50,
+    "gap": 50,
+    "base": 85,
+    "boltGap": 20,
+    "boltRadius": 4,
+    "baseBoltRadius": 5,
+    "baseBoltInset": 45
+  },
+
+  "_colors": "Colors of the housing parts.",
+  "colors": {
+    "housing": "#999",
+    "front": "#000",
+    "display": "#484c63",
+    "bolt": "#999",
+    "base": "#999",
+    "baseStroke": "#666",
+    "baseBolt": "#333"
+  },
+
+  "_boxes": "One entry per base box. displays: width of each display, left to right. height: display height (450 or 250). bolts: horizontal bolts above and below each display (one number per display), or boltsAcross: bolts spread over all the displays together, or boltsAt: positions of those bolts from the left edge of the displays. boltSpacing: fixed distance between the horizontal bolts of a display, or boltInset: distance of the first and last of them from the display edges, like the side bolts from the display corners (default: spread over its width). templates: names of the templates drawing this box (default: the box name). sideBolts: bolts on each side and in each gap at least as wide as the margin (default 3 for a 450 display, 2 otherwise). Optional: top (top border), gap, panel (color drawn behind the displays), front (front color), base (false for a box without mounting base), baseBolts (corners or centre).",
+  "boxes": [
+    { "name": "single", "displays": [310], "height": 450, "bolts": [2] },
+    { "name": "double", "displays": [310, 310], "height": 450, "bolts": [2, 2] },
+    { "name": "medium", "displays": [750], "height": 450, "bolts": [4] },
+    { "name": "wide", "displays": [1040], "height": 450, "bolts": [6] },
+    { "name": "TIV-R", "templates": ["TIV-R", "TIV-R_open"], "displays": [225, 310], "height": 450, "bolts": [2, 2], "boltSpacing": 160 },
+    { "name": "TIV-R_wide", "templates": ["TIV-R_wide", "TIV-R_open_wide"], "displays": [385, 310], "height": 450, "bolts": [2, 2] },
+    { "name": "SLD", "displays": [400], "height": 450, "bolts": [2], "boltInset": 60 },
+    { "name": "GIVRE", "displays": [1090], "height": 450, "bolts": [6] },
+    { "name": "RLI", "displays": [920], "height": 250, "boltsAt": [95, 370, 550, 825], "base": false },
+    { "name": "TLD", "displays": [145, 145, 145, 145, 145, 145], "height": 250, "gap": 10, "panel": "#36394a", "boltsAt": [95, 370, 550, 825], "baseBolts": "centre" },
+    { "name": "TLC", "displays": [750], "height": 250, "top": 15, "front": "#1a1a1a", "bolts": [0], "sideBolts": 0, "base": false }
+  ]
+}

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660">
+  <g id="box">
+    <!-- Housing and front -->
+    <rect x="0" y="0" width="1160" height="575" fill="#999" />
+    <rect x="10" y="25" width="1140" height="550" fill="#000" />
+    <!-- Displays -->
+    <rect x="60" y="75" width="1040" height="450" fill="#484c63" />
+    <!-- Bolts -->
+    <g fill="#999">
+      <circle cx="145" cy="55" r="4" />
+      <circle cx="145" cy="545" r="4" />
+      <circle cx="320" cy="55" r="4" />
+      <circle cx="320" cy="545" r="4" />
+      <circle cx="495" cy="55" r="4" />
+      <circle cx="495" cy="545" r="4" />
+      <circle cx="665" cy="55" r="4" />
+      <circle cx="665" cy="545" r="4" />
+      <circle cx="840" cy="55" r="4" />
+      <circle cx="840" cy="545" r="4" />
+      <circle cx="1015" cy="55" r="4" />
+      <circle cx="1015" cy="545" r="4" />
+      <circle cx="40" cy="135" r="4" />
+      <circle cx="40" cy="300" r="4" />
+      <circle cx="40" cy="465" r="4" />
+      <circle cx="1120" cy="135" r="4" />
+      <circle cx="1120" cy="300" r="4" />
+      <circle cx="1120" cy="465" r="4" />
+    </g>
+    <!-- Mounting base -->
+    <rect x="1" y="576" width="1158" height="83" fill="#999" stroke="#666" stroke-width="2" />
+    <g fill="#333">
+      <circle cx="45" cy="595" r="5" />
+      <circle cx="45" cy="640" r="5" />
+      <circle cx="1115" cy="595" r="5" />
+      <circle cx="1115" cy="640" r="5" />
+    </g>
+  </g>
+  <!-- Parts, drawn on the display -->
+  <g class="part" id="distant_lower_pantograph">
+    <path fill="#eeab5f" d="M 314.08,83.65 l 51.92,0 l 0,432.69 l -51.92,0 z" />
+    <path fill="#eeab5f" d="M 186.25,161.54 l 350.48,0 l 0,82.21 L 186.25,243.75 z" />
+    <path d="M 212.21,187.5 l 324.52,0 l 0,30.29 L 212.21,217.79 z" />
+    <path fill="#eeab5f" d="M 142.98,356.25 l 350.48,0 l 0,82.21 L 142.98,438.46 z" />
+    <path d="M 142.98,382.21 l 324.52,0 l 0,30.29 L 142.98,412.5 z" />
+  </g>
+  <g class="part" id="end_of_neutral_section">
+    <path fill="#eeab5f" d="M 485.47,193.77 C 358.41,193.77 383.38,83.65 316.05,83.65 c -67.35,0 -42.34,110.12 -169.4,110.12 l 0,212.45 C 273.71,406.23 248.7,516.35 316.06,516.35 c 67.34,0 42.36,-110.12 169.42,-110.12 z" />
+    <path d="M 232.98,216.92 l 0,166.15 l 166.15,0 L 399.13,216.92 l -55.38,0 l 0,110.77 l -55.38,0 L 288.37,216.92 z" />
+  </g>
+  <g class="part" id="neutral_section">
+    <path fill="#eeab5f" d="M 273,93.33 C 273,248.34 138.65,217.87 138.65,300.02 c 0,82.17 134.34,51.66 134.34,206.67 l 259.19,0 C 532.19,351.68 666.54,382.19 666.54,300.01 c 0,-82.16 -134.35,-51.68 -134.35,-206.69 z" />
+    <path d="M 301.24,367.57 l 202.71,0 l 0,67.57 L 301.24,435.14 z m 135.14,-202.71 l 67.57,0 L 503.95,300 l -67.57,0 z m -135.14,0 l 67.57,0 L 368.81,300 l -67.57,0 z" />
+  </g>
+  <g class="part" id="neutral_section_clear">
+    <path fill="#eeab5f" d="M 990.37,83.65 l 61.96,0 l 0,432.69 L 990.37,516.35 z" />
+  </g>
+</svg>

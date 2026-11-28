@@ -1,0 +1,33 @@
+{
+  "_comment": "SNCF Lightbox font: metadata and the glyphs of SNCF-Lightbox.svg, listed in the left-to-right order of their paths in the drawing (digits, then letters in alphabetical order).",
+  "familyName": "SNCF Lightbox",
+  "styleName": "Regular",
+  "version": "1.1",
+  "vendorId": "NDEI",
+  "manufacturer": "Noël Danjou EI",
+  "copyright": "Copyright 2026 Noël Danjou",
+  "description": "Characters for SNCF lightbox icons",
+  "drawing": {
+    "_comment": "Drawing units: cap top at y=0, baseline at y=baseline, side bearing added on each side of a glyph (a glyph can set its own as bearings: [left, right]), space advance.",
+    "baseline": 1127,
+    "capHeight": 700,
+    "bearing": 60,
+    "space": 300
+  },
+  "glyphs": [
+    { "name": "zero", "char": "0" },
+    { "name": "one", "char": "1" },
+    { "name": "two", "char": "2" },
+    { "name": "three", "char": "3" },
+    { "name": "four", "char": "4" },
+    { "name": "five", "char": "5" },
+    { "name": "six", "char": "6" },
+    { "name": "seven", "char": "7" },
+    { "name": "eight", "char": "8" },
+    { "name": "nine", "char": "9" },
+    { "name": "B", "char": "B" },
+    { "name": "D", "char": "D" },
+    { "name": "G", "char": "G" },
+    { "name": "Y", "char": "Y", "bearings": [25, 60] }
+  ]
+}
