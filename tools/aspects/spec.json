@@ -550,11 +550,12 @@
     },
     {
       "name": "R",
-      "_source": "Disque, Avertissement",
+      "_source": "Disque, Avertissement - the Disque lights are masked on an Avertissement",
       "mode": "lights",
       "template": "signals/R.svg",
       "base": "signals/R",
       "overlayDir": "signals/aspects",
+      "parts": [ "cache" ],
       "aspects": {
         "D": "DJ+DR",
         "A": "A",
@@ -571,7 +572,7 @@
       },
       "examples": [
         [ "D" ],
-        [ "A" ],
+        [ "cache", "A" ],
         [ "deactivated" ]
       ]
     },

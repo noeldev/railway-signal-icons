@@ -427,7 +427,7 @@ Template elements carry class tokens, nothing else:
 |---|---|
 | aspect tokens, e.g. `class="S C"` | a light, drawn unlit in the base and lit in each aspect layer using one of its tokens |
 | the clearing light token (`class="O"`) | the clearing light (oeilleton), lit by every aspect except those listed in `clearingLight.offWith` |
-| a token listed in `parts`, e.g. `class="cache"` | equipment only some signal types have (the white light mask, absent on a Carre violet): left out of the base, written as its own `<target>-<token>` layer |
+| a token listed in `parts`, e.g. `class="cache"` | equipment only some signal types have (the mask of a light that is not fitted: the white light on a Carre or Semaphore, absent on a Carre violet; the Disque lights on an Avertissement): left out of the base, written as its own `<target>-<token>` layer |
 
 Spec-wide settings:
 
@@ -468,7 +468,7 @@ Target names: `C`, `F`, `H` (tall), `A`, `A_BAL`, `K`, `R`, `Cn` / `Cn_V`
 exampleIcon: 'fr/signals/examples/C-C'
 icon:
   - default: 'fr/signals/C'                    # unlit base, always first
-  - default: 'fr/signals/aspects/C-cache'      # Carre and Semaphore only
+  - default: 'fr/signals/aspects/C-cache'      # Carre and Semaphore only (R-cache: Avertissement)
   - match: 'railway:signal:main:states'
     cases:
       - { any: [ 'FR:A', 'FR:(A)' ], value: 'fr/signals/aspects/C-A' }

@@ -1136,6 +1136,7 @@ features:
     exampleIcon: 'fr/signals/examples/R-deactivated'
     icon:
       - default: 'fr/signals/R'
+      - default: 'fr/signals/aspects/R-cache'
       - default: 'fr/plates/ID_A'
         position: bottom
     tags:
@@ -1148,9 +1149,10 @@ features:
     exampleIcon: 'fr/signals/examples/R-A'
     icon:
       - default: 'fr/signals/R'
+      - default: 'fr/signals/aspects/R-cache'
       - match: 'railway:signal:distant:states'
         cases:
-          - { exact: 'off', value: 'fr/signals/R' }
+          - { exact: 'off', value: 'fr/signals/aspects/R-cache' }
           - { any: [ 'FR:R+A', 'FR:R+(A)', 'FR:(R)+A', 'FR:(R)+(A)' ], value: 'fr/signals/aspects/R-R-A' }
           - { any: [ 'FR:R', 'FR:(R)' ], value: 'fr/signals/aspects/R-R' }
           - { any: [ 'FR:A', 'FR:(A)' ], value: 'fr/signals/aspects/R-A' }
