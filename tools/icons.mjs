@@ -16,6 +16,8 @@
 //   clean-templates  Run clean-templates.mjs
 //   render           Run render-node.mjs
 //   export           Run export-icons.mjs
+//   presets          Run export-presets.mjs
+//   sprite           Run export-sprite.mjs
 //   resize           Run resize-icons.mjs
 //
 // Implementation note:
@@ -42,6 +44,7 @@ const COMMANDS = {
   'render': { file: 'render-node.mjs', desc: 'Render OSM nodes or tag sets as SVG/PNG' },
   'export': { file: 'export-icons.mjs', desc: 'Copy icons/ into another icon tree, with width/height from viewBox' },
   'presets': { file: 'export-presets.mjs', desc: 'Write the preset icons composed from icons/ (tools/presets/icons.json)' },
+  'sprite': { file: 'export-sprite.mjs', desc: 'Write icons/ as one SVG sprite and its description (web pages)' },
   'resize': { file: 'resize-icons.mjs', desc: 'Set width/height from viewBox on exported icons' },
 };
 

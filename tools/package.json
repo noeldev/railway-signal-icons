@@ -11,6 +11,7 @@
     "export": "node export-icons.mjs",
     "export:dry": "node export-icons.mjs --dry-run",
     "presets": "node export-presets.mjs",
+    "sprite": "node export-sprite.mjs",
     "resize": "node resize-icons.mjs",
     "aspects": "node generate-aspects.mjs",
     "boxes": "node generate-boxes.mjs",

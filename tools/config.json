@@ -1,4 +1,5 @@
 {
   "exportTarget": "../OpenRailwayMap-vector/symbols",
-  "presetsTarget": "../FrenchRailwaySignalling/presets/icons"
+  "presetsTarget": "../FrenchRailwaySignalling/presets/icons",
+  "spriteTarget": "../noeld-site/src/assets/catalog"
 }

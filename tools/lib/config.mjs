@@ -2,7 +2,8 @@
 // Local settings read from tools/config.json: the default folders written
 // by the tools, so that the projects using the icons do not have to be
 // given on every run. "exportTarget" is the icon tree written by export and
-// resize, "presetsTarget" the preset icon folder written by export-presets.
+// resize, "presetsTarget" the preset icon folder written by export-presets,
+// "spriteTarget" the folder of the sprite written by export-sprite.
 // A relative path is resolved from the project root.
 
 import fs from 'node:fs';

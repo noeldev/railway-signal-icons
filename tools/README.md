@@ -31,14 +31,15 @@ by side with the next inline one (e.g. the single light boxes).
 
 `config.json` holds the default targets, either absolute or relative to
 the project root: `exportTarget`, the icon tree written by `export` and
-`resize`, and `presetsTarget`, the preset icon folder written by
-`presets`. They are not needed by the other commands, and `--target`
-replaces them.
+`resize`, `presetsTarget`, the preset icon folder written by `presets`,
+and `spriteTarget`, the folder of the sprite written by `sprite`. They are
+not needed by the other commands, and `--target` replaces them.
 
 ```json
 {
   "exportTarget": "../OpenRailwayMap-vector/symbols",
-  "presetsTarget": "../FrenchRailwaySignalling/presets/icons"
+  "presetsTarget": "../FrenchRailwaySignalling/presets/icons",
+  "spriteTarget": "../noeld-site/src/assets/catalog"
 }
 ```
 
@@ -81,6 +82,7 @@ node tools/icons.mjs --help
 | `export`   | `export-icons.mjs`    | Copy `icons/` to the export target, with width/height from viewBox |
 | `resize`   | `resize-icons.mjs`    | Set width/height from viewBox on exported icons      |
 | `presets`  | `export-presets.mjs`  | Write the preset icons composed from `icons/` (`presets/icons.json`) |
+| `sprite`   | `export-sprite.mjs`   | Write `icons/` as one SVG sprite and its description, for a web page |
 
 Each command can also be run directly (`node tools/audit-svg.mjs ...`);
 `icons.mjs` just saves having to remember which file does what.
@@ -282,6 +284,30 @@ JOSM aligns a non-square icon to the left of its slot, so the icons are
 written square the way SvgSquarer (FrenchRailwaySignalling) does it: a
 square `viewBox` and the artwork centered in a `josm-square` group. Only
 the files whose content changes are written.
+
+### sprite
+
+```
+node tools/icons.mjs sprite --dry-run              # list the changes only
+node tools/icons.mjs sprite
+node tools/icons.mjs sprite --target <dir>
+```
+
+Writes the whole icon tree as one SVG sprite, for a web page that shows the
+icons (the icon catalogue of noeld.com), into `--target`, or `spriteTarget`
+of `config.json`:
+
+- `icons.svg`: one `<symbol>` per icon, shown with `<use href="#id">` once
+  the sprite is in the page;
+- `icons.json`: `version`, a hash of the sprite to put in its address so a
+  browser keeps it until an icon changes, and for each icon its `id`, `path`
+  (`fr/boards/ARRET.svg`), `name`, `category`, `viewBox`, `width`, `height`
+  and `size`.
+
+Each symbol id is `i` and a short hash of the icon path, so the ids do not
+change from one run to the next; the ids inside an icon (gradients) are
+prefixed with it. Files whose name starts with `_` are helpers and are
+skipped. Only the files whose content changes are written.
 
 ### resize
 
@@ -624,12 +650,13 @@ against, unlike the others. Treat those filenames as not yet final.
     fr.yaml                        # DEFAULT_SIGNALS_FILE
   tools/
     icons.mjs                      # entry point
-    config.json                    # default targets of export, resize and presets
+    config.json                    # default targets of export, resize, presets and sprite
     audit-svg.mjs
     check-yaml.mjs
     optimize-svg.mjs
     export-icons.mjs
     export-presets.mjs
+    export-sprite.mjs
     resize-icons.mjs
     generate-aspects.mjs
     generate-boxes.mjs
