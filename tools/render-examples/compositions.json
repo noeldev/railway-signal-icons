@@ -22,7 +22,7 @@
     "railway:signal:main:form": "light",
     "railway:signal:main:shape": "FR:C",
     "railway:signal:main:states": "FR:VL",
-    "railway:signal:main:type": "FR:PR",
+    "railway:signal:traversable": "FR:PR",
     "railway:signal:departure": "FR:reporting",
     "railway:signal:departure:form": "sign",
     "railway:signal:departure:phone:direction": "left",
@@ -87,7 +87,7 @@
     "railway:signal:main": "FR:S",
     "railway:signal:main:form": "light",
     "railway:signal:main:shape": "FR:F",
-    "railway:signal:main:type": "FR:F",
+    "railway:signal:traversable": "FR:F",
     "railway:signal:main:states": "FR:S",
     "railway:signal:speed_limit": "FR:speed_indicator",
     "railway:signal:speed_limit:transition": "FR:Km",
@@ -154,12 +154,12 @@
     "railway:signal:speed_limit:marker": "FR:Z",
     "railway:signal:speed_limit:marker:form": "sign",
     "railway:signal:speed_limit:marker:function": "entry",
-    "railway:signal:switch": "FR:TIDD",
-    "railway:signal:switch:form": "light",
-    "railway:signal:switch:states": "left",
-    "railway:signal:route_distant": "FR:TLD",
+    "railway:signal:route_distant": "FR:TIDD",
     "railway:signal:route_distant:form": "light",
-    "railway:signal:route_distant:shape": "wide"
+    "railway:signal:route_distant:states": "left",
+    "railway:signal:route": "FR:TLD",
+    "railway:signal:route:form": "light",
+    "railway:signal:route:shape": "wide"
   },
   "H éteint + Z + TIV-D 50 carré + annulation SACEM": {
     "railway": "signal",
@@ -186,7 +186,7 @@
     "railway:signal:main:form": "light",
     "railway:signal:main:shape": "FR:C",
     "railway:signal:main:states": "FR:C",
-    "railway:signal:main:type": "FR:BM",
+    "railway:signal:traversable": "FR:BM",
     "railway:signal:speed_limit": "FR:speed_indicator",
     "railway:signal:speed_limit:marker": "FR:Z",
     "railway:signal:speed_limit:marker:function": "entry",
@@ -196,7 +196,7 @@
     "railway:signal:speed_limit_distant:fixed:form": "board",
     "railway:signal:speed_limit_distant:fixed:speed": "90"
   },
-  "H C + Z + TIV-D 70 carré + ID2 + TLD double": {
+  "H C + Z + TIV-D 70 carré + ID2": {
     "railway": "signal",
     "railway:signal:main": "FR:C",
     "railway:signal:main:form": "light",
@@ -212,9 +212,7 @@
     "railway:signal:speed_limit_distant:fixed:speed": "70",
     "railway:signal:route": "FR:ID",
     "railway:signal:route:form": "light",
-    "railway:signal:route:states": "FR:ID2",
-    "railway:signal:route_distant": "FR:TLD",
-    "railway:signal:route_distant:form": "light"
+    "railway:signal:route:states": "FR:ID2"
   },
   "C VL (PR) + Z + TIV-D 70 carré + plaque MIB-MIV": {
     "railway": "signal",
@@ -222,7 +220,7 @@
     "railway:signal:main:form": "light",
     "railway:signal:main:shape": "FR:C",
     "railway:signal:main:states": "FR:VL",
-    "railway:signal:main:type": "FR:PR",
+    "railway:signal:traversable": "FR:PR",
     "railway:signal:speed_limit": "FR:speed_indicator",
     "railway:signal:speed_limit:marker": "FR:Z",
     "railway:signal:speed_limit:marker:function": "entry",
@@ -281,6 +279,50 @@
     "railway:signal:speed_limit_distant:railcar:form": "sign",
     "railway:signal:speed_limit_distant:railcar:speed": "90"
   },
+  "C H VL + reconnaissance droite + tableau B + TIV-D 60 carré + Z": {
+    "railway": "signal",
+    "railway:signal:main": "FR:C",
+    "railway:signal:main:form": "light",
+    "railway:signal:main:shape": "FR:H",
+    "railway:signal:main:states": "FR:VL",
+    "railway:signal:departure": "FR:reporting",
+    "railway:signal:departure:form": "sign",
+    "railway:signal:departure:phone:direction": "right",
+    "railway:signal:level": "FR:B",
+    "railway:signal:level:form": "light",
+    "railway:signal:speed_limit": "FR:speed_indicator",
+    "railway:signal:speed_limit:marker": "FR:Z",
+    "railway:signal:speed_limit:marker:form": "sign",
+    "railway:signal:speed_limit:marker:function": "entry",
+    "railway:signal:speed_limit_distant": "FR:speed_indicator",
+    "railway:signal:speed_limit_distant:fixed": "FR:TIV-D",
+    "railway:signal:speed_limit_distant:fixed:form": "board",
+    "railway:signal:speed_limit_distant:fixed:speed": "60"
+  },
+  "S C VL (F) + TIND souterrain": {
+    "railway": "signal",
+    "railway:signal:main": "FR:S",
+    "railway:signal:main:form": "light",
+    "railway:signal:main:shape": "FR:C",
+    "railway:signal:main:states": "FR:VL",
+    "railway:signal:traversable": "FR:F",
+    "railway:signal:level_distant": "FR:level_indicator",
+    "railway:signal:level_distant:underground": "FR:TIND",
+    "railway:signal:level_distant:underground:form": "light"
+  },
+  "S F A (F) + TIND surface + souterrain éteint": {
+    "railway": "signal",
+    "railway:signal:main": "FR:S",
+    "railway:signal:main:form": "light",
+    "railway:signal:main:shape": "FR:F",
+    "railway:signal:main:states": "FR:A",
+    "railway:signal:traversable": "FR:F",
+    "railway:signal:level_distant": "FR:level_indicator",
+    "railway:signal:level_distant:surface": "FR:TIND",
+    "railway:signal:level_distant:surface:form": "light",
+    "railway:signal:level_distant:underground": "FR:TIND",
+    "railway:signal:level_distant:underground:form": "light"
+  },
   "A + TIV-D fixe 130 + TIDD": {
     "railway": "signal",
     "railway:signal:distant": "FR:A",
@@ -290,9 +332,9 @@
     "railway:signal:speed_limit_distant:fixed": "FR:TIV-D",
     "railway:signal:speed_limit_distant:fixed:form": "board",
     "railway:signal:speed_limit_distant:fixed:speed": "130",
-    "railway:signal:switch": "FR:TIDD",
-    "railway:signal:switch:form": "light",
-    "railway:signal:switch:states": "right"
+    "railway:signal:route_distant": "FR:TIDD",
+    "railway:signal:route_distant:form": "light",
+    "railway:signal:route_distant:states": "right"
   },
   "D": {
     "railway": "signal",
@@ -451,15 +493,15 @@
     "railway:signal:train_protection:system_change:type": "300",
     "railway:signal:train_protection:main": "stop_marker",
     "railway:signal:train_protection:main:form": "sign",
-    "railway:signal:train_protection:main:type": "FR:Nf",
-    "railway:signal:train_protection:main:passing_light": "yes"
+    "railway:signal:traversable": "FR:Nf",
+    "railway:signal:traversable:passing_light": "yes"
   },
   "Repère d'arrêt TVM + bande jaune": {
     "railway": "signal",
     "railway:signal:train_protection": "FR:TVM",
     "railway:signal:train_protection:main": "stop_marker",
     "railway:signal:train_protection:main:form": "sign",
-    "railway:signal:train_protection:main:type": "FR:F",
+    "railway:signal:traversable": "FR:F",
     "railway:signal:short_route": "FR:yellow_band",
     "railway:signal:short_route:form": "light"
   },
@@ -469,8 +511,8 @@
     "railway:signal:train_protection": "FR:TVM",
     "railway:signal:train_protection:main": "stop_marker",
     "railway:signal:train_protection:main:form": "sign",
-    "railway:signal:train_protection:main:type": "FR:Nf",
-    "railway:signal:train_protection:main:passing_light": "yes",
+    "railway:signal:traversable": "FR:Nf",
+    "railway:signal:traversable:passing_light": "yes",
     "railway:signal:train_protection:main:etcs": "yes"
   },
   "Jalon de manœuvres TVM": {
