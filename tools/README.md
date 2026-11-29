@@ -344,7 +344,7 @@ tools/aspects/
     signs/*.svg        # hand-drawn templates, one per plate/board family
     boards/*.svg
     boxes/*.svg
-    signals/*.svg      # light signal targets (C, F, H, A, K, R, dwarf...)
+    signals/*.svg      # light signal targets (C, F, H, A, R, dwarf...)
 ```
 
 The first folder of a job's template path is its *group* (`signs`,
@@ -461,7 +461,7 @@ the renderer, which composites every icon center on center, centers the
 plates below, and the band or boxes above, on the mast rather than on the
 mast plus the clearing light.
 
-Target names: `C`, `F`, `H` (tall), `A`, `A_BAL`, `K`, `R`, `Cn` / `Cn_V`
+Target names: `C`, `F`, `H` (tall), `A`, `A_BAL`, `R`, `Cn` / `Cn_V`
 (dwarf Carre), `X` (intermediate), `Cv_bas` / `Cv_bas_V` (low Carre violet).
 
 ```yaml

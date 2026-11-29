@@ -523,32 +523,6 @@
       "examples": [ [ "S" ] ]
     },
     {
-      "name": "K",
-      "_source": "Carré violet, Sémaphore",
-      "mode": "lights",
-      "template": "signals/K.svg",
-      "base": "signals/K",
-      "overlayDir": "signals/aspects",
-      "aspects": {
-        "Cv": "Cv",
-        "M": "M",
-        "S": "S",
-        "VL": "VL"
-      },
-      "deactivated": {
-        "cx": 230,
-        "cy": 350,
-        "width": 700,
-        "height": 700,
-        "thickness": 83
-      },
-      "examples": [
-        [ "Cv" ],
-        [ "S" ],
-        [ "deactivated" ]
-      ]
-    },
-    {
       "name": "R",
       "_source": "Disque, Avertissement - the Disque lights are masked on an Avertissement",
       "mode": "lights",

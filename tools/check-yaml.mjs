@@ -52,7 +52,7 @@ const featureId = feature => `${countryOf(feature)}::${feature.description}`;
 // description alone is normal (e.g. the same label used for a sign and its
 // board variant).
 const tagSignature = feature =>
-  JSON.stringify((feature.tags ?? []).map(t => [t.tag, t.value ?? null]).sort());
+  JSON.stringify((feature.tags ?? []).map(t => [t.tag, t.value ?? t.any ?? null]).sort());
 
 const groupBy = (items, keyFn) =>
   items.reduce((acc, item) => {
