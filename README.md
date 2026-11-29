@@ -51,14 +51,46 @@ npm install
 node icons.mjs --help
 ```
 
-## Workflow
+## Maintaining the icons
 
-1. Edit or add icons in `icons/`.
-2. `node tools/icons.mjs optimize --subdir <family>` (text to paths, SVGO).
-3. `node tools/icons.mjs audit` to review them.
-4. `node tools/icons.mjs render ...` to check them in signal compositions.
-5. `node tools/icons.mjs export` to copy them into a project using them,
-   then commit them there.
+The icons are kept in this repository only. The projects that show them
+receive generated copies, written by the tools and committed there:
+
+| Project | Command | Written into | What it gets |
+| --- | --- | --- | --- |
+| OpenRailwayMap-vector | `export` | `symbols/` (`exportTarget`) | the icons, with a display size |
+| FrenchRailwaySignalling | `presets` | `presets/icons/` (`presetsTarget`) | the square icons of the JOSM presets |
+| noeld-site | `sprite` | `src/assets/catalog/` (`spriteTarget`) | `icons.svg` and `icons.json`, the sprite of the icon catalogue |
+
+The targets are set in `tools/config.json` (see [tools/README.md](tools/README.md));
+the projects are expected next to this one.
+
+### Changing icons
+
+1. Edit the icons in `icons/`, or their sources: the aspect templates and
+   their spec (`tools/aspects/`), the light box geometry (`tools/boxes/`).
+2. Regenerate what comes from the sources:
+   `node icons.mjs boxes --refresh` (box templates),
+   `node icons.mjs aspects --group <group> --out ../icons/fr` (overlays).
+3. `node icons.mjs optimize --subdir <family>` (text to paths, SVGO).
+4. Check them: `node icons.mjs audit`, `node icons.mjs check`,
+   `node icons.mjs compare` (report against the committed icons) and
+   `node icons.mjs render --tags-file compositions.json --png`.
+5. Commit here.
+
+The commands are run from `tools/`.
+
+### Publishing them
+
+6. Write the copies of the projects concerned:
+   `node icons.mjs export` (map), `node icons.mjs presets` (JOSM presets),
+   `node icons.mjs sprite` (icon catalogue of noeld.com).
+7. Commit them in each project, on a branch when the project is published
+   from its main branch (noeld-site deploys `master`).
+
+The copies are never edited by hand: a change made there is lost at the
+next run. Each command writes only the files whose content changed, so a
+run with nothing new leaves the projects untouched.
 
 ## License
 
