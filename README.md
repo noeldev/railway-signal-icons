@@ -61,6 +61,7 @@ receive generated copies, written by the tools and committed there:
 | OpenRailwayMap-vector | `export` | `symbols/` (`exportTarget`) | the icons, with a display size |
 | FrenchRailwaySignalling | `presets` | `presets/icons/` (`presetsTarget`) | the square icons of the JOSM presets |
 | noeld-site | `sprite` | `src/assets/catalog/` (`spriteTarget`) | `icons.svg` and `icons.json`, the sprite of the icon catalogue |
+| noeld-site | `render` | `src/assets/img/compositions/` | the three images of signal compositions of the graphics page |
 
 The targets are set in `tools/config.json` (see [tools/README.md](tools/README.md));
 the projects are expected next to this one.
@@ -85,8 +86,17 @@ The commands are run from `tools/`.
 6. Write the copies of the projects concerned:
    `node icons.mjs export` (map), `node icons.mjs presets` (JOSM presets),
    `node icons.mjs sprite` (icon catalogue of noeld.com).
-7. Commit them in each project, on a branch when the project is published
+7. When the compositions changed, the images of the graphics page of
+   noeld.com: `node icons.mjs render --tags-file compositions.json --png
+   --scale 6 --page-rows 2 --background none --no-labels --out ../compositions.png`
+   writes `compositions-1.png` to `-3.png` in the repository root, copied into
+   `src/assets/img/compositions/` of noeld-site as `main-signals.png`,
+   `speed-boards.png` and `signs-and-markers.png`.
+8. Commit them in each project, on a branch when the project is published
    from its main branch (noeld-site deploys `master`).
+9. Once the site is deployed, `node icons.mjs sprite --check` shows that the
+   icons of this repository, of noeld-site and of noeld.com have the same
+   version.
 
 The copies are never edited by hand: a change made there is lost at the
 next run. Each command writes only the files whose content changed, so a

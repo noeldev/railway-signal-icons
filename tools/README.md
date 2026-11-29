@@ -32,14 +32,17 @@ by side with the next inline one (e.g. the single light boxes).
 `config.json` holds the default targets, either absolute or relative to
 the project root: `exportTarget`, the icon tree written by `export` and
 `resize`, `presetsTarget`, the preset icon folder written by `presets`,
-and `spriteTarget`, the folder of the sprite written by `sprite`. They are
-not needed by the other commands, and `--target` replaces them.
+`spriteTarget`, the folder of the sprite written by `sprite`, and
+`spritePage`, the published page whose sprite version `sprite --check`
+reads. They are not needed by the other commands, and `--target` (or
+`--page`) replaces them.
 
 ```json
 {
   "exportTarget": "../OpenRailwayMap-vector/symbols",
   "presetsTarget": "../FrenchRailwaySignalling/presets/icons",
-  "spriteTarget": "../noeld-site/src/assets/catalog"
+  "spriteTarget": "../noeld-site/src/assets/catalog",
+  "spritePage": "https://noeld.com/railway/graphics/icons/"
 }
 ```
 
@@ -217,7 +220,7 @@ read from that folder, so `--tags-file compositions.json` is enough.
 `--no-labels` leaves out the names below the scenes but keeps their room,
 so the pages hold the same scenes at the same places as with the names: for
 images published with their own captions (the signal compositions of the
-website: `--page-rows 2 --png --background none --no-labels`).
+website: `--scale 6 --page-rows 2 --png --background none --no-labels`).
 
 A node shows one feature per signal type
 (`railway:signal:<type>` keys listed under `types`), the first matching
@@ -288,6 +291,7 @@ the files whose content changes are written.
 ### sprite
 
 ```
+node tools/icons.mjs sprite --check                # compare the versions only
 node tools/icons.mjs sprite --dry-run              # list the changes only
 node tools/icons.mjs sprite
 node tools/icons.mjs sprite --target <dir>
@@ -308,6 +312,12 @@ Each symbol id is `i` and a short hash of the icon path, so the ids do not
 change from one run to the next; the ids inside an icon (gradients) are
 prefixed with it. Files whose name starts with `_` are helpers and are
 skipped. Only the files whose content changes are written.
+
+`--check` writes nothing: it shows the version of the icons of this
+repository, then whether the target (its `icons.json`) and the published
+page (the `?v=` of the sprite address, read from `--page` or `spritePage`)
+have the same one. It exits with code 1 when one of them differs, or when
+the page cannot be read.
 
 ### resize
 
