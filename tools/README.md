@@ -29,14 +29,16 @@ by side with the next inline one (e.g. the single light boxes).
 
 ## Configuration
 
-`config.json` only holds the default target of `export` and `resize`: the
-icon tree of the project using the icons, either absolute or relative to
-the project root. It is not needed by the other commands, and `--target`
-replaces it.
+`config.json` holds the default targets, either absolute or relative to
+the project root: `exportTarget`, the icon tree written by `export` and
+`resize`, and `presetsTarget`, the preset icon folder written by
+`presets`. They are not needed by the other commands, and `--target`
+replaces them.
 
 ```json
 {
-  "exportTarget": "../OpenRailwayMap-vector/symbols"
+  "exportTarget": "../OpenRailwayMap-vector/symbols",
+  "presetsTarget": "../FrenchRailwaySignalling/presets/icons"
 }
 ```
 
@@ -78,6 +80,7 @@ node tools/icons.mjs --help
 | `render`   | `render-node.mjs`     | Render OSM nodes or tag sets as SVG/PNG              |
 | `export`   | `export-icons.mjs`    | Copy `icons/` to the export target, with width/height from viewBox |
 | `resize`   | `resize-icons.mjs`    | Set width/height from viewBox on exported icons      |
+| `presets`  | `export-presets.mjs`  | Write the preset icons composed from `icons/` (`presets/icons.json`) |
 
 Each command can also be run directly (`node tools/audit-svg.mjs ...`);
 `icons.mjs` just saves having to remember which file does what.
@@ -258,6 +261,27 @@ no source icon (renamed or removed) are listed, and deleted with
 Files whose name starts with `_` (e.g. `_spacer.svg`) are layout helpers,
 not icons: their width/height is set by hand, so `export` copies them as
 they are, and `audit` leaves them out of the report.
+
+### presets
+
+```
+node tools/icons.mjs presets --dry-run             # list the changes only
+node tools/icons.mjs presets
+node tools/icons.mjs presets --target <dir>
+```
+
+Writes the JOSM preset icons listed in `presets/icons.json` into the preset
+icon folder (`--target`, or `presetsTarget` of `config.json`). Each entry
+maps an icon path of that folder, without extension, to its layers, bottom
+first: an icon of `icons/fr` (`"boxes/double"`, `"boxes/double/D_left"`),
+or a preset-only overlay of `presets/` written `"./overlays/TLD_DAX"`
+(sample lettering the icon tree does not need). The layers are stacked
+centered like a `compose` job.
+
+JOSM aligns a non-square icon to the left of its slot, so the icons are
+written square the way SvgSquarer (FrenchRailwaySignalling) does it: a
+square `viewBox` and the artwork centered in a `josm-square` group. Only
+the files whose content changes are written.
 
 ### resize
 
@@ -600,11 +624,12 @@ against, unlike the others. Treat those filenames as not yet final.
     fr.yaml                        # DEFAULT_SIGNALS_FILE
   tools/
     icons.mjs                      # entry point
-    config.json                    # default target of export and resize
+    config.json                    # default targets of export, resize and presets
     audit-svg.mjs
     check-yaml.mjs
     optimize-svg.mjs
     export-icons.mjs
+    export-presets.mjs
     resize-icons.mjs
     generate-aspects.mjs
     generate-boxes.mjs
@@ -615,7 +640,8 @@ against, unlike the others. Treat those filenames as not yet final.
     render-assets/                 # icons of the renderer (unknown signal, deactivated cross)
     lib/
       shared.mjs                   # PROJECT_ROOT / ICONS_ROOT / DEFAULT_* / MAP_SCALE_PERCENT / shared helpers
-      config.mjs                   # export target read from config.json
+      config.mjs                   # default targets read from config.json
+      svg-compose.mjs              # layers stacked into one icon (compose jobs, presets)
       svg-size.mjs                 # width/height of the root <svg> (export, resize, optimize, render)
       svg-tidy.mjs                 # tidy pass shared by optimize and clean-templates
       audit-template.{mjs,html,css,js}
@@ -633,6 +659,9 @@ against, unlike the others. Treat those filenames as not yet final.
       templates/{signs,boards,boxes,signals}/*.svg
     boxes/
       spec.json                    # light box geometry (boxes)
+    presets/
+      icons.json                   # preset icons and their layers (presets)
+      overlays/*.svg               # preset-only overlays (sample lettering)
     _backup/                       # created by `optimize`, gitignored
 ```
 

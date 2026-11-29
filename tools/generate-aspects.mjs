@@ -98,8 +98,7 @@ import path from 'node:path';
 import { DOMParser, XMLSerializer } from '@xmldom/xmldom';
 
 import { TOOLS_DIR, DEFAULT_SVG_ROOT, color } from './lib/shared.mjs';
-
-const SVG_NS = 'http://www.w3.org/2000/svg';
+import { SVG_NS, round, readViewBox, createViewBoxRoot, composeFiles } from './lib/svg-compose.mjs';
 
 const DEFAULT_SPEC = path.join(TOOLS_DIR, 'aspects', 'spec.json');
 const DEFAULT_TEMPLATES_DIR = path.join(TOOLS_DIR, 'aspects', 'templates');
@@ -625,27 +624,6 @@ function stripTokens(node) {
 // Class tokens of an element.
 const tokensOf = (el) => (el.getAttribute('class') || '').split(/\s+/).filter(Boolean);
 
-// Parses "x y w h" into numbers.
-function readViewBox(template) {
-  const parts = (template.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
-  if (parts.length !== 4 || parts.some(Number.isNaN)) {
-    throw new Error('template has no valid viewBox');
-  }
-  return { x: parts[0], y: parts[1], w: parts[2], h: parts[3] };
-}
-
-const round = (n) => Math.round(n * 1000) / 1000;
-
-// Creates an <svg> root with an explicit viewBox. Like every other mode,
-// no width/height is written: a source icon only has its viewBox, and
-// export derives the display size from it, so all layers of a target keep
-// the same scale.
-function createViewBoxRoot(doc, viewBox) {
-  const root = doc.createElementNS(SVG_NS, 'svg');
-  root.setAttribute('viewBox', [viewBox.x, viewBox.y, viewBox.w, viewBox.h].map(round).join(' '));
-  return root;
-}
-
 // Clones `element` (optionally refilled) without its tokens, wrapped in
 // whatever ancestor transforms it had in the template.
 function buildLayerNode(element, template, fill) {
@@ -825,29 +803,14 @@ function runLightsJob(job, spec, outRoot) {
  * @param {string} outRoot           Root directory job paths are relative to.
  */
 function runComposeJob(job, symbolsRoot, outRoot) {
-  const layers = job.layers.map((layer) => {
+  const files = job.layers.map((layer) => {
     const generated = path.join(outRoot, `${layer}.svg`);
     const file = fs.existsSync(generated) ? generated : path.join(symbolsRoot, `${layer}.svg`);
     if (!fs.existsSync(file)) throw new Error(`compose "${job.name}": layer not found: ${file}`);
-    const svg = new DOMParser().parseFromString(fs.readFileSync(file, 'utf8'), 'text/xml').documentElement;
-    return { svg, viewBox: readViewBox(svg) };
+    return file;
   });
 
-  const width = Math.max(...layers.map((layer) => layer.viewBox.w));
-  const height = Math.max(...layers.map((layer) => layer.viewBox.h));
-  const doc = layers[0].svg.ownerDocument;
-  const root = createViewBoxRoot(doc, { x: 0, y: 0, w: width, h: height });
-
-  for (const { svg, viewBox } of layers) {
-    const g = doc.createElementNS(SVG_NS, 'g');
-    const dx = (width - viewBox.w) / 2 - viewBox.x;
-    const dy = (height - viewBox.h) / 2 - viewBox.y;
-    if (dx || dy) g.setAttribute('transform', `translate(${round(dx)} ${round(dy)})`);
-    while (svg.firstChild) g.appendChild(svg.firstChild);
-    root.appendChild(g);
-  }
-
-  writeSvgFile(path.join(outRoot, exampleDirOf(job), `${job.name}.svg`), root);
+  writeSvgFile(path.join(outRoot, exampleDirOf(job), `${job.name}.svg`), composeFiles(files));
   console.log(`${job.name} (compose): ${job.layers.length} layer(s)`);
   return 1;
 }

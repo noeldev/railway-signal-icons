@@ -41,6 +41,7 @@ const COMMANDS = {
   'clean-templates': { file: 'clean-templates.mjs', desc: 'Resolve leftover transforms on the aspect templates' },
   'render': { file: 'render-node.mjs', desc: 'Render OSM nodes or tag sets as SVG/PNG' },
   'export': { file: 'export-icons.mjs', desc: 'Copy icons/ into another icon tree, with width/height from viewBox' },
+  'presets': { file: 'export-presets.mjs', desc: 'Write the preset icons composed from icons/ (tools/presets/icons.json)' },
   'resize': { file: 'resize-icons.mjs', desc: 'Set width/height from viewBox on exported icons' },
 };
 

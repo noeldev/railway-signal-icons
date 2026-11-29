@@ -1,3 +1,4 @@
 {
-  "exportTarget": "../OpenRailwayMap-vector/symbols"
+  "exportTarget": "../OpenRailwayMap-vector/symbols",
+  "presetsTarget": "../FrenchRailwaySignalling/presets/icons"
 }
