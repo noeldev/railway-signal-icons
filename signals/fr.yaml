@@ -1553,6 +1553,7 @@ features:
 
   - description: Tableau B
     country: FR
+    exampleIcon: 'fr/boxes/examples/B'
     icon:
       - default: 'fr/boxes/single'
       - default: 'fr/boxes/single/B'
@@ -1586,6 +1587,7 @@ features:
   # box drawn off.
   - description: TIND
     country: FR
+    exampleIcon: 'fr/boxes/examples/TIND'
     icon:
       - default: 'fr/boxes/medium'
       - default: 'fr/boxes/medium/TIND_up'
@@ -1600,6 +1602,7 @@ features:
 
   - description: TIND
     country: FR
+    exampleIcon: 'fr/boxes/examples/TIND'
     icon:
       - default: 'fr/boxes/medium'
       - default: 'fr/boxes/medium/TIND_up'
@@ -1610,6 +1613,7 @@ features:
 
   - description: TIND
     country: FR
+    exampleIcon: 'fr/boxes/examples/TIND_down'
     icon:
       - default: 'fr/boxes/medium'
       - default: 'fr/boxes/medium/TIND_down'
@@ -3004,6 +3008,7 @@ features:
 
   - description: Caisson Signaux à Droite
     country: FR
+    exampleIcon: 'fr/boxes/examples/signals_on_right'
     icon:
       - default: 'fr/boxes/medium'
       - default: 'fr/boxes/medium/signals_on_right'
@@ -3020,6 +3025,7 @@ features:
 
   - description: Caisson Signaux à Gauche
     country: FR
+    exampleIcon: 'fr/boxes/examples/signals_on_left'
     icon:
       - default: 'fr/boxes/medium'
       - default: 'fr/boxes/medium/signals_on_left'

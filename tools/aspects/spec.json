@@ -708,6 +708,21 @@
       "layers": [ "boxes/medium", "boxes/medium/Imp" ]
     },
     {
+      "name": "B",
+      "mode": "compose",
+      "layers": [ "boxes/single", "boxes/single/B" ]
+    },
+    {
+      "name": "TIND",
+      "mode": "compose",
+      "layers": [ "boxes/medium", "boxes/medium/TIND_up" ]
+    },
+    {
+      "name": "TIND_down",
+      "mode": "compose",
+      "layers": [ "boxes/medium", "boxes/medium/TIND_down" ]
+    },
+    {
       "name": "TLC",
       "mode": "compose",
       "layers": [ "boxes/TLC", "boxes/TLC/C" ]
