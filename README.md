@@ -89,9 +89,8 @@ The commands are run from `tools/`.
 7. When the compositions changed, the images of the graphics page of
    noeld.com: `node icons.mjs render --tags-file compositions.json --png
    --scale 6 --page-rows 2 --background none --no-labels --out ../compositions.png`
-   writes `compositions-1.png` to `-3.png` in the repository root, copied into
-   `src/assets/img/compositions/` of noeld-site as `main-signals.png`,
-   `speed-boards.png` and `signs-and-markers.png`.
+   writes `compositions-1.png` to `-3.png` in the repository root, copied
+   under the same names into `src/assets/img/compositions/` of noeld-site.
 8. Commit them in each project, on a branch when the project is published
    from its main branch (noeld-site deploys `master`).
 9. Once the site is deployed, `node icons.mjs sprite --check` shows that the
