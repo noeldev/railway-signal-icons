@@ -760,8 +760,6 @@ features:
       - { tag: 'railway:signal:main', value: 'FR:C' }
       - { tag: 'railway:signal:main:form', value: 'light' }
       - { tag: 'railway:signal:main:shape', any: [ 'FR:H', 'FR:G' ] }
-
-  # Carré violet
       - { tag: 'railway:signal:traversable', any: [ 'FR:F', 'FR:PR', 'FR:BM' ] }
 
   - description: Carré
@@ -1167,8 +1165,6 @@ features:
       - { tag: 'railway:signal:main', value: 'FR:Cv' }
       - { tag: 'railway:signal:main:form', value: 'light' }
       - { tag: 'railway:signal:main:shape', any: [ 'FR:H', 'FR:G' ] }
-
-  # Sémaphore
       - { tag: 'railway:signal:traversable', any: [ 'FR:F', 'FR:PR', 'FR:BM' ] }
 
   - description: Carré violet
@@ -1549,8 +1545,6 @@ features:
       - { tag: 'railway:signal:main', value: 'FR:S' }
       - { tag: 'railway:signal:main:form', value: 'light' }
       - { tag: 'railway:signal:main:shape', any: [ 'FR:H', 'FR:G' ] }
-
-  # Guidon d'Arrêt
       - { tag: 'railway:signal:traversable', any: [ 'FR:F', 'FR:PR', 'FR:BM' ] }
 
   - description: Sémaphore

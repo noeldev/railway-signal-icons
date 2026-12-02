@@ -35,7 +35,8 @@ const ICONS_ROOT = path.join(PROJECT_ROOT, 'icons');
 const SPRITE_FILE = 'icons.svg';
 const MANIFEST_FILE = 'icons.json';
 
-const SVG_ROOT_RE = /<svg\b([^>]*)>([\s\S]*)<\/svg>\s*$/;
+// An empty icon (a transparent layer) may be written as a self-closing <svg/>.
+const SVG_ROOT_RE = /<svg\b([^>]*?)(?:\/>|>([\s\S]*)<\/svg>)\s*$/;
 const VIEWBOX_RE = /\bviewBox="([^"]+)"/;
 const ID_RE = /\bid="([^"]+)"/g;
 // Version in the sprite address of a published page: icons.svg?v=<version>
@@ -106,7 +107,7 @@ function readIcon(file) {
     width,
     height,
     size: Math.max(width, height),
-    content: prefixIds(match[2].replace(/\r?\n\s*/g, ''), id),
+    content: prefixIds((match[2] ?? '').replace(/\r?\n\s*/g, ''), id),
   };
 }
 
