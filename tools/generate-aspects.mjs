@@ -690,6 +690,13 @@ const DEACTIVATED_LAYER = 'deactivated';
  * @param {string} job.base          Base output path (no extension).
  * @param {string} job.overlayDir    Layer output directory.
  * @param {string[]} [job.parts]     Tokens written as "<name>-<token>" layers.
+ * @param {boolean} [job.clearingLayers]
+ *                                   Writes the clearing light (the "<token>"
+ *                                   lamp and its "<token>_housing") as its own
+ *                                   "<name>-<token>" (unlit) and
+ *                                   "<name>-<token>_lit" layers, kept out of
+ *                                   the base and of the aspect layers, so a
+ *                                   signal without one can leave it out.
  * @param {Record<string, string>} job.aspects
  *                                   Aspect name -> "+"-joined tokens.
  * @param {{cx: number, cy: number, width: number, height: number, thickness: number}} [job.deactivated]
@@ -715,6 +722,10 @@ function runLightsJob(job, spec, outRoot) {
   const isPart = (el) => tokensOf(el).some((token) => partTokens.includes(token));
   const withToken = (token) => tokenElements.filter((el) => tokensOf(el).includes(token));
   const clearingElements = withToken(clearing.token);
+  const housingToken = `${clearing.token}_housing`;
+  const clearingLitName = `${clearing.token}_lit`;
+  const separateClearing = job.clearingLayers === true;
+  const isClearing = (el) => tokensOf(el).some((token) => token === clearing.token || token === housingToken);
 
   const requireToken = (token, usedBy) => {
     if (withToken(token).length === 0) throw new Error(`${job.template}: ${usedBy} uses token "${token}" but no element has that class`);
@@ -727,6 +738,14 @@ function runLightsJob(job, spec, outRoot) {
   for (const token of partTokens) {
     requireToken(token, `part "${token}"`);
     layers.set(token, () => withToken(token).map((el) => buildLayerNode(el, template)));
+  }
+
+  if (separateClearing) {
+    requireToken(clearing.token, 'clearingLayers');
+    requireToken(housingToken, 'clearingLayers');
+    const housing = () => withToken(housingToken).map((el) => buildLayerNode(el, template));
+    layers.set(clearing.token, () => [...housing(), ...clearingElements.map((el) => buildLayerNode(el, template))]);
+    layers.set(clearingLitName, () => [...housing(), ...clearingElements.map((el) => buildLayerNode(el, template, clearing.color))]);
   }
 
   for (const [name, expression] of Object.entries(job.aspects)) {
@@ -743,13 +762,14 @@ function runLightsJob(job, spec, outRoot) {
       ...tokenElements
         .filter((el) => !isPart(el) && litBy(el))
         .map((el) => buildLayerNode(el, template, litColor(colors, litBy(el), el))),
-      ...(clearingLit ? clearingElements.map((el) => buildLayerNode(el, template, clearing.color)) : []),
+      ...(clearingLit && !separateClearing ? clearingElements.map((el) => buildLayerNode(el, template, clearing.color)) : []),
     ]);
   }
 
-  // Base: everything unlit, without the parts.
+  // Base: everything unlit, without the parts (nor the clearing light when
+  // it has its own layers).
   const baseRoot = template.cloneNode(true);
-  findElements(baseRoot, isPart).forEach((el) => el.parentNode.removeChild(el));
+  findElements(baseRoot, (el) => isPart(el) || (separateClearing && isClearing(el))).forEach((el) => el.parentNode.removeChild(el));
   stripTokens(baseRoot);
   writeSvgFile(path.join(outRoot, `${job.base}.svg`), baseRoot);
 
@@ -764,7 +784,8 @@ function runLightsJob(job, spec, outRoot) {
   const examples = job.examples || [];
   const names = new Set();
   for (const layerNames of examples) {
-    const name = [job.name, ...layerNames.filter((layerName) => !partTokens.includes(layerName))].join('-');
+    const unnamed = [...partTokens, ...(separateClearing ? [clearing.token, clearingLitName] : [])];
+    const name = [job.name, ...layerNames.filter((layerName) => !unnamed.includes(layerName))].join('-');
     if (names.has(name)) throw new Error(`${job.template}: two examples are both named "${name}"`);
     names.add(name);
     const withCross = layerNames.includes(DEACTIVATED_LAYER);

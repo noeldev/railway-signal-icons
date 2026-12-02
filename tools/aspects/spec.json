@@ -393,11 +393,12 @@
     },
     {
       "name": "C",
-      "_source": "Carré, Carré violet, Sémaphore - one mask per light group (<group>_cache), drawn when :states lacks that group; blank is the transparent layer drawn otherwise",
+      "_source": "Carré, Carré violet, Sémaphore - one mask per light group (<group>_cache), drawn when :states lacks that group; blank is the transparent layer drawn otherwise; the clearing light has its own O / O_lit layers, left out behind an F, PR or BM plate",
       "mode": "lights",
       "template": "signals/C.svg",
       "base": "signals/C",
       "overlayDir": "signals/aspects",
+      "clearingLayers": true,
       "parts": [ "C_cache", "M_cache", "VL_cache", "A_cache", "blank" ],
       "aspects": {
         "C": "C",
@@ -415,19 +416,20 @@
         "thickness": 115
       },
       "examples": [
-        [ "M_cache", "C" ],
-        [ "Cv" ],
-        [ "C_cache", "M_cache", "S" ],
-        [ "deactivated" ]
+        [ "O", "M_cache", "C" ],
+        [ "O", "Cv" ],
+        [ "O_lit", "C_cache", "M_cache", "S" ],
+        [ "O", "deactivated" ]
       ]
     },
     {
       "name": "F",
-      "_source": "Carré, Carré violet, Sémaphore - one mask per light group (<group>_cache), drawn when :states lacks that group; blank is the transparent layer drawn otherwise",
+      "_source": "Carré, Carré violet, Sémaphore - one mask per light group (<group>_cache), drawn when :states lacks that group; blank is the transparent layer drawn otherwise; the clearing light has its own O / O_lit layers, left out behind an F, PR or BM plate",
       "mode": "lights",
       "template": "signals/F.svg",
       "base": "signals/F",
       "overlayDir": "signals/aspects",
+      "clearingLayers": true,
       "parts": [ "R_cache", "C_cache", "M_cache", "VL_cache", "A_cache", "blank" ],
       "aspects": {
         "C": "C",
@@ -447,19 +449,20 @@
         "thickness": 115
       },
       "examples": [
-        [ "M_cache", "C" ],
-        [ "Cv" ],
-        [ "C_cache", "M_cache", "S" ],
-        [ "deactivated" ]
+        [ "O", "M_cache", "C" ],
+        [ "O", "Cv" ],
+        [ "O_lit", "C_cache", "M_cache", "S" ],
+        [ "O", "deactivated" ]
       ]
     },
     {
       "name": "H",
-      "_source": "Carré, Carré violet, Sémaphore - one mask per light group (<group>_cache), drawn when :states lacks that group; blank is the transparent layer drawn otherwise",
+      "_source": "Carré, Carré violet, Sémaphore - one mask per light group (<group>_cache), drawn when :states lacks that group; blank is the transparent layer drawn otherwise; the clearing light has its own O / O_lit layers, left out behind an F, PR or BM plate",
       "mode": "lights",
       "template": "signals/H.svg",
       "base": "signals/H",
       "overlayDir": "signals/aspects",
+      "clearingLayers": true,
       "parts": [ "RR_cache", "R_cache", "C_cache", "M_cache", "VL_cache", "A_cache", "blank" ],
       "aspects": {
         "C": "C",
@@ -481,10 +484,10 @@
         "thickness": 115
       },
       "examples": [
-        [ "M_cache", "C" ],
-        [ "Cv" ],
-        [ "C_cache", "M_cache", "S" ],
-        [ "deactivated" ]
+        [ "O", "M_cache", "C" ],
+        [ "O", "Cv" ],
+        [ "O_lit", "C_cache", "M_cache", "S" ],
+        [ "O", "deactivated" ]
       ]
     },
     {

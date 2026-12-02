@@ -48,12 +48,13 @@ Scenes (at least one source is required; scenes are drawn side by side):
   --tag <key=value>   Tag added to (or overriding) every scene; alone, it
                       builds a single scene. Repeatable
   --aspect <values>   Aspects shown as lit, ";"-separated (e.g. FR:A or
-                      FR:A;FR:ID2): each signal (main, distant, route)
-                      lights the given aspects found in its :states, and
-                      keeps the usual priority order across its :states
-                      when none is. Masking stays driven by the full
-                      :states. A per-scene "aspect" field in --tags-file
-                      wins over this for that scene. Test tool only.
+                      FR:A;FR:ID2): each signal lights the given aspects
+                      found in its :states. With this repository's YAML,
+                      masking stays driven by the full :states (through a
+                      test-only :lit tag); with a YAML without :lit (ORM
+                      fork), the aspects replace :states. A per-scene
+                      "aspect" field in --tags-file wins over this for
+                      that scene. Test tool only.
 
 Options:
   --category <names>  Comma-separated signal categories to show (main,
@@ -141,9 +142,7 @@ const isTagObject = (value) => value && typeof value === 'object' && !Array.isAr
 
 // Scenes of one tags file (see HELP for the accepted forms). A scene may
 // carry an optional "aspect" field (test tool only, never a real OSM tag):
-// the one aspect value to show as lit, overriding the usual priority order
-// across a signal's :states while leaving masking (still driven by the
-// full :states) untouched. See applyLitOverride below.
+// the aspects to show lit, see applyAspects below.
 function readTagsFile(file) {
   const text = fs.readFileSync(file, 'utf8');
   const base = path.basename(file, path.extname(file));
@@ -159,40 +158,44 @@ function readTagsFile(file) {
   ));
 }
 
-// Signal categories whose YAML reads a test-only ":lit" tag.
-const LIT_CATEGORIES = ['main', 'distant', 'route'];
+const STATES_KEY = /^(railway:signal:.+):states$/;
 
 const splitValues = (value) => value.split(';').map((v) => v.trim()).filter(Boolean);
 
-// Derives the test-only ":lit" tags (railway:signal:<category>:lit) from a
-// scene's real tags. For each category with :states, :lit holds the forced
-// aspects (scene.aspect, ";"-separated) found in its :states, so one
-// "aspect" can serve a whole composition (e.g. FR:A;FR:ID2 for a main
-// signal and its direction indicator); without any, :lit is a copy of
-// :states, so the usual first-match priority order picks the aspect exactly
-// as it would from :states alone. Masking layers keep reading :states
-// directly and are never affected by this override.
-function applyLitOverride(tags, aspect) {
-  const withLit = { ...tags };
+// Applies the aspects a scene asks to show lit (scene.aspect or --aspect,
+// ";"-separated) to each signal of the scene whose :states contain them, so
+// one value can serve a whole composition (e.g. FR:A;FR:ID2 for a main
+// signal and its direction indicator). Two kinds of signal definitions:
+// - this repository's YAML declares a test-only ":lit" tag per signal: :lit
+//   holds the forced aspects, or a copy of :states when none is forced, so
+//   the usual first-match priority order applies; masking layers keep
+//   reading the full :states;
+// - a YAML without ":lit" (e.g. the ORM fork): the forced aspects replace
+//   :states, the first match over them giving the lit aspect.
+function applyAspects(tags, aspect, tagTypes) {
+  const result = { ...tags };
   const forced = aspect ? splitValues(aspect) : [];
-  for (const category of LIT_CATEGORIES) {
-    const states = withLit[`railway:signal:${category}:states`];
-    if (states === undefined) continue;
-    const lit = forced.filter((value) => splitValues(states).includes(value));
-    withLit[`railway:signal:${category}:lit`] = lit.length > 0 ? lit.join(';') : states;
+  const used = new Set();
+  for (const [key, states] of Object.entries(tags)) {
+    const signal = key.match(STATES_KEY)?.[1];
+    if (!signal || typeof states !== 'string') continue;
+    const values = splitValues(states);
+    const lit = forced.filter((value) => values.includes(value));
+    lit.forEach((value) => used.add(value));
+    if (`${signal}:lit` in tagTypes) result[`${signal}:lit`] = lit.length > 0 ? lit.join(';') : states;
+    else if (lit.length > 0) result[key] = lit.join(';');
   }
-  const unknown = forced.filter((value) => !LIT_CATEGORIES.some((category) =>
-    splitValues(withLit[`railway:signal:${category}:states`] ?? '').includes(value)));
+  const unknown = forced.filter((value) => !used.has(value));
   if (unknown.length > 0) console.warn(`Aspect(s) not found in any :states, ignored: ${unknown.join(', ')}`);
-  return withLit;
+  return result;
 }
 
-async function loadScenes(opts) {
+async function loadScenes(opts, tagTypes) {
   const scenes = [];
   for (const id of opts.nodeIds) scenes.push({ name: `node-${id}`, tags: await fetchNodeTags(id) });
   for (const file of opts.tagsFiles) scenes.push(...readTagsFile(file));
   if (scenes.length === 0) scenes.push({ name: 'tags', tags: {} });
-  return scenes.map((scene) => ({ ...scene, tags: applyLitOverride({ ...scene.tags, ...opts.tags }, opts.aspect ?? scene.aspect) }));
+  return scenes.map((scene) => ({ ...scene, tags: applyAspects({ ...scene.tags, ...opts.tags }, opts.aspect ?? scene.aspect, tagTypes) }));
 }
 
 async function writePng(file, svg) {
@@ -231,7 +234,7 @@ async function main() {
   const selected = (f) => !opts.categories || opts.categories.includes(f.category);
 
   const scenes = [];
-  for (const { name, tags } of await loadScenes(opts)) {
+  for (const { name, tags } of await loadScenes(opts, config.tagTypes)) {
     const pile = groupRows(matchSignals(config, tags));
     console.log(color.cyan(`${name}:`));
     // Bottom first: the first MAX_FEATURES rows of the pile are drawn,
