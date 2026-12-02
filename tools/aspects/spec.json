@@ -13,17 +13,22 @@
     "VL": "#0f0",
     "DJ": "#f3bc33",
     "DR": "red",
+    "ID1": "#fff",
+    "ID2": "#fff",
+    "ID3": "#fff",
+    "ID4": "#fff",
+    "ID5": "#fff",
     "X": {
       "circle": "#484c63",
       "path": "#fff"
     }
   },
 
-  "_clearingLight": "Clearing light (œilleton): lit for every aspect except those using an offWith token.",
+  "_clearingLight": "Clearing light (œilleton): lit for every aspect except those using an offWith token (none while C, Cv, M or (M) is commanded).",
   "clearingLight": {
     "token": "O",
     "color": "#e6ffff",
-    "offWith": [ "C", "Cv", "X" ]
+    "offWith": [ "C", "Cv", "M", "X" ]
   },
 
   "jobs": [
@@ -388,12 +393,12 @@
     },
     {
       "name": "C",
-      "_source": "Carré, Carré violet, Sémaphore - no cache on a Carré violet",
+      "_source": "Carré, Carré violet, Sémaphore - one mask per light group (<group>_cache), drawn when :states lacks that group; blank is the transparent layer drawn otherwise",
       "mode": "lights",
       "template": "signals/C.svg",
       "base": "signals/C",
       "overlayDir": "signals/aspects",
-      "parts": [ "cache" ],
+      "parts": [ "C_cache", "M_cache", "VL_cache", "A_cache", "blank" ],
       "aspects": {
         "C": "C",
         "Cv": "Cv",
@@ -410,20 +415,20 @@
         "thickness": 115
       },
       "examples": [
-        [ "cache", "C" ],
+        [ "M_cache", "C" ],
         [ "Cv" ],
-        [ "cache", "S" ],
+        [ "C_cache", "M_cache", "S" ],
         [ "deactivated" ]
       ]
     },
     {
       "name": "F",
-      "_source": "Carré, Carré violet, Sémaphore - no cache on a Carré violet",
+      "_source": "Carré, Carré violet, Sémaphore - one mask per light group (<group>_cache), drawn when :states lacks that group; blank is the transparent layer drawn otherwise",
       "mode": "lights",
       "template": "signals/F.svg",
       "base": "signals/F",
       "overlayDir": "signals/aspects",
-      "parts": [ "cache" ],
+      "parts": [ "R_cache", "C_cache", "M_cache", "VL_cache", "A_cache", "blank" ],
       "aspects": {
         "C": "C",
         "Cv": "Cv",
@@ -442,20 +447,20 @@
         "thickness": 115
       },
       "examples": [
-        [ "cache", "C" ],
+        [ "M_cache", "C" ],
         [ "Cv" ],
-        [ "cache", "S" ],
+        [ "C_cache", "M_cache", "S" ],
         [ "deactivated" ]
       ]
     },
     {
       "name": "H",
-      "_source": "Carré, Carré violet, Sémaphore - no cache on a Carré violet",
+      "_source": "Carré, Carré violet, Sémaphore - one mask per light group (<group>_cache), drawn when :states lacks that group; blank is the transparent layer drawn otherwise",
       "mode": "lights",
       "template": "signals/H.svg",
       "base": "signals/H",
       "overlayDir": "signals/aspects",
-      "parts": [ "cache" ],
+      "parts": [ "RR_cache", "R_cache", "C_cache", "M_cache", "VL_cache", "A_cache", "blank" ],
       "aspects": {
         "C": "C",
         "Cv": "Cv",
@@ -476,9 +481,9 @@
         "thickness": 115
       },
       "examples": [
-        [ "cache", "C" ],
+        [ "M_cache", "C" ],
         [ "Cv" ],
-        [ "cache", "S" ],
+        [ "C_cache", "M_cache", "S" ],
         [ "deactivated" ]
       ]
     },
@@ -524,12 +529,12 @@
     },
     {
       "name": "R",
-      "_source": "Disque, Avertissement - the Disque lights are masked on an Avertissement",
+      "_source": "Disque, Avertissement - one mask per light group (<group>_cache); D_cache is always drawn on an Avertissement",
       "mode": "lights",
       "template": "signals/R.svg",
       "base": "signals/R",
       "overlayDir": "signals/aspects",
-      "parts": [ "cache" ],
+      "parts": [ "R_cache", "VL_cache", "D_cache", "A_cache", "blank" ],
       "aspects": {
         "D": "DJ+DR",
         "A": "A",
@@ -546,8 +551,44 @@
       },
       "examples": [
         [ "D" ],
-        [ "cache", "A" ],
+        [ "D_cache", "A" ],
         [ "deactivated" ]
+      ]
+    },
+    {
+      "name": "ID3",
+      "_source": "Indicateur de Direction up to 3 directions (ID1-ID3) - ID3_cache masks the right light when :states lacks FR:ID3",
+      "mode": "lights",
+      "template": "signals/ID3.svg",
+      "base": "signals/ID3",
+      "overlayDir": "signals/aspects",
+      "parts": [ "ID3_cache", "blank" ],
+      "aspects": {
+        "ID1": "ID1",
+        "ID2": "ID1+ID2",
+        "ID3": "ID1+ID2+ID3"
+      },
+      "examples": [
+        [ "ID3" ]
+      ]
+    },
+    {
+      "name": "ID5",
+      "_source": "Indicateur de Direction up to 5 directions (ID1-ID5) - ID5_cache masks the right light when :states lacks FR:ID5",
+      "mode": "lights",
+      "template": "signals/ID5.svg",
+      "base": "signals/ID5",
+      "overlayDir": "signals/aspects",
+      "parts": [ "ID5_cache", "blank" ],
+      "aspects": {
+        "ID1": "ID1",
+        "ID2": "ID1+ID2",
+        "ID3": "ID1+ID2+ID3",
+        "ID4": "ID1+ID2+ID3+ID4",
+        "ID5": "ID1+ID2+ID3+ID4+ID5"
+      },
+      "examples": [
+        [ "ID5" ]
       ]
     },
     {

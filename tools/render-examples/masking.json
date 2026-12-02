@@ -1,0 +1,169 @@
+{
+  "F S;A;VL;R lit A + TIV-D B 160 + Km + F": {
+    "tags": {
+      "railway": "signal",
+      "railway:signal:main": "FR:S",
+      "railway:signal:main:form": "light",
+      "railway:signal:main:shape": "FR:F",
+      "railway:signal:main:states": "FR:S;FR:A;FR:VL;FR:R",
+      "railway:signal:traversable": "FR:F",
+      "railway:signal:speed_limit": "FR:speed_indicator",
+      "railway:signal:speed_limit:transition": "FR:Km",
+      "railway:signal:speed_limit:transition:form": "sign",
+      "railway:signal:speed_limit_distant": "FR:speed_indicator",
+      "railway:signal:speed_limit_distant:fast": "FR:TIV-D",
+      "railway:signal:speed_limit_distant:fast:form": "sign",
+      "railway:signal:speed_limit_distant:fast:speed": "160"
+    },
+    "aspect": "FR:A"
+  },
+  "A A;VL lit A + TIV-D 130 (120.6 VB)": {
+    "tags": {
+      "railway": "signal",
+      "ref": "120.6",
+      "railway:signal:distant": "FR:A",
+      "railway:signal:distant:form": "light",
+      "railway:signal:distant:states": "FR:A;FR:VL",
+      "railway:signal:speed_limit_distant": "FR:speed_indicator",
+      "railway:signal:speed_limit_distant:fixed": "FR:TIV-D",
+      "railway:signal:speed_limit_distant:fixed:form": "board",
+      "railway:signal:speed_limit_distant:fixed:speed": "130"
+    },
+    "aspect": "FR:A"
+  },
+  "A A;VL;(R) lit A + TIV-D 130 + TIDD (120.6 VA)": {
+    "tags": {
+      "railway": "signal",
+      "ref": "120.6",
+      "railway:signal:distant": "FR:A",
+      "railway:signal:distant:form": "light",
+      "railway:signal:distant:states": "FR:A;FR:VL;FR:(R)",
+      "railway:signal:speed_limit_distant": "FR:speed_indicator",
+      "railway:signal:speed_limit_distant:fixed": "FR:TIV-D",
+      "railway:signal:speed_limit_distant:fixed:form": "board",
+      "railway:signal:speed_limit_distant:fixed:speed": "130",
+      "railway:signal:route_distant": "FR:TIDD",
+      "railway:signal:route_distant:form": "light",
+      "railway:signal:route_distant:states": "left"
+    },
+    "aspect": "FR:A"
+  },
+  "C sans states": {
+    "railway": "signal",
+    "railway:signal:main": "FR:C",
+    "railway:signal:main:form": "light",
+    "railway:signal:main:shape": "FR:C"
+  },
+  "C states C;A": {
+    "railway": "signal",
+    "railway:signal:main": "FR:C",
+    "railway:signal:main:form": "light",
+    "railway:signal:main:shape": "FR:C",
+    "railway:signal:main:states": "FR:C;FR:A"
+  },
+  "C states C;A lit A": {
+    "tags": {
+      "railway": "signal",
+      "railway:signal:main": "FR:C",
+      "railway:signal:main:form": "light",
+      "railway:signal:main:shape": "FR:C",
+      "railway:signal:main:states": "FR:C;FR:A"
+    },
+    "aspect": "FR:A"
+  },
+  "C states off": {
+    "railway": "signal",
+    "railway:signal:main": "FR:C",
+    "railway:signal:main:form": "light",
+    "railway:signal:main:shape": "FR:C",
+    "railway:signal:main:states": "off"
+  },
+  "S C S;A;VL": {
+    "railway": "signal",
+    "railway:signal:main": "FR:S",
+    "railway:signal:main:form": "light",
+    "railway:signal:main:shape": "FR:C",
+    "railway:signal:main:states": "FR:S;FR:A;FR:VL"
+  },
+  "H R + ID1;ID2 lit R;ID2": {
+    "tags": {
+      "railway": "signal",
+      "railway:signal:main": "FR:C",
+      "railway:signal:main:form": "light",
+      "railway:signal:main:shape": "FR:H",
+      "railway:signal:main:states": "FR:C;FR:A;FR:VL;FR:R",
+      "railway:signal:route": "FR:ID",
+      "railway:signal:route:form": "light",
+      "railway:signal:route:states": "FR:ID1;FR:ID2"
+    },
+    "aspect": "FR:R;FR:ID2"
+  },
+  "ID1;ID2;ID3": {
+    "railway": "signal",
+    "railway:signal:route": "FR:ID",
+    "railway:signal:route:form": "light",
+    "railway:signal:route:states": "FR:ID1;FR:ID2;FR:ID3"
+  },
+  "ID1..ID4 lit ID1": {
+    "tags": {
+      "railway": "signal",
+      "railway:signal:route": "FR:ID",
+      "railway:signal:route:form": "light",
+      "railway:signal:route:states": "FR:ID1;FR:ID2;FR:ID3;FR:ID4"
+    },
+    "aspect": "FR:ID1"
+  },
+  "ID sans states": {
+    "railway": "signal",
+    "railway:signal:route": "FR:ID",
+    "railway:signal:route:form": "light"
+  },
+  "H full states": {
+    "railway": "signal",
+    "railway:signal:main": "FR:C",
+    "railway:signal:main:form": "light",
+    "railway:signal:main:shape": "FR:H",
+    "railway:signal:main:states": "FR:C;FR:S;FR:A;FR:VL;FR:(R)+(A);FR:RR+A"
+  },
+  "H combos only, lit RR+A": {
+    "tags": {
+      "railway": "signal",
+      "railway:signal:main": "FR:C",
+      "railway:signal:main:form": "light",
+      "railway:signal:main:shape": "FR:H",
+      "railway:signal:main:states": "FR:C;FR:S;FR:VL;FR:(R)+(A);FR:RR+A"
+    },
+    "aspect": "FR:RR+A"
+  },
+  "C states C;M;A lit M": {
+    "tags": {
+      "railway": "signal",
+      "railway:signal:main": "FR:C",
+      "railway:signal:main:form": "light",
+      "railway:signal:main:shape": "FR:C",
+      "railway:signal:main:states": "FR:C;FR:M;FR:A"
+    },
+    "aspect": "FR:M"
+  },
+  "A (R)+(A);VL": {
+    "railway": "signal",
+    "railway:signal:distant": "FR:A",
+    "railway:signal:distant:form": "light",
+    "railway:signal:distant:states": "FR:(R)+(A);FR:VL"
+  },
+  "ID 1;2 lit ID2": {
+    "tags": {
+      "railway": "signal",
+      "railway:signal:route": "FR:ID",
+      "railway:signal:route:form": "light",
+      "railway:signal:route:states": "FR:ID1;FR:ID2"
+    },
+    "aspect": "FR:ID2"
+  },
+  "ID 1..5": {
+    "railway": "signal",
+    "railway:signal:route": "FR:ID",
+    "railway:signal:route:form": "light",
+    "railway:signal:route:states": "FR:ID1;FR:ID2;FR:ID3;FR:ID4;FR:ID5"
+  }
+}
