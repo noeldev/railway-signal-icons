@@ -331,8 +331,8 @@
       "railway:signal:departure": "FR:reporting",
       "railway:signal:departure:form": "sign",
       "railway:signal:departure:phone:direction": "right",
-      "railway:signal:level": "FR:B",
-      "railway:signal:level:form": "light",
+      "railway:signal:route": "FR:B",
+      "railway:signal:route:form": "light",
       "railway:signal:speed_limit": "FR:speed_indicator",
       "railway:signal:speed_limit:marker": "FR:Z",
       "railway:signal:speed_limit:marker:form": "sign",
@@ -352,9 +352,9 @@
       "railway:signal:main:shape": "FR:C",
       "railway:signal:main:states": "FR:S;FR:VL;FR:A",
       "railway:signal:traversable": "FR:F",
-      "railway:signal:level_distant": "FR:level_indicator",
-      "railway:signal:level_distant:underground": "FR:TIND",
-      "railway:signal:level_distant:underground:form": "light"
+      "railway:signal:route_distant": "FR:level_indicator",
+      "railway:signal:route_distant:underground": "FR:TIND",
+      "railway:signal:route_distant:underground:form": "light"
     },
     "aspect": "FR:VL"
   },
@@ -366,11 +366,11 @@
       "railway:signal:main:shape": "FR:F",
       "railway:signal:main:states": "FR:S;FR:A;FR:VL;FR:R",
       "railway:signal:traversable": "FR:F",
-      "railway:signal:level_distant": "FR:level_indicator",
-      "railway:signal:level_distant:surface": "FR:TIND",
-      "railway:signal:level_distant:surface:form": "light",
-      "railway:signal:level_distant:underground": "FR:TIND",
-      "railway:signal:level_distant:underground:form": "light"
+      "railway:signal:route_distant": "FR:level_indicator",
+      "railway:signal:route_distant:surface": "FR:TIND",
+      "railway:signal:route_distant:surface:form": "light",
+      "railway:signal:route_distant:underground": "FR:TIND",
+      "railway:signal:route_distant:underground:form": "light"
     },
     "aspect": "FR:A"
   },
