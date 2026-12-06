@@ -50,6 +50,16 @@
     "boxes/TLD_wide": [ "boxes/TLD", "./overlays/TLD_DAX" ],
     "boxes/TSCS": [ "boxes/single", "boxes/single/TSCS" ],
     "boxes/TSCS_left": [ "boxes/double", "boxes/double/TSCS_left" ],
-    "boxes/TSCS_right": [ "boxes/double", "boxes/double/TSCS_right" ]
+    "boxes/TSCS_right": [ "boxes/double", "boxes/double/TSCS_right" ],
+    "signs/distant_end_of_VUT": [ "signs/distant_end_of_VUT" ],
+    "signs/end_of_VUT": [ "signs/end_of_VUT" ],
+    "signs/VUT": [ "signs/VUT" ],
+    "signs/COMPTEUR": [ "signs/COMPTEUR" ],
+    "signs/end_of_GSM-R": [ "signs/end_of_GSM-R" ],
+    "signs/GSM-R_F": [ "signs/GSM-R_F" ],
+    "signs/GSM-R_F_channel": [ "signs/examples/GSM-R_F_channel" ],
+    "signs/REF": [ "signs/REF" ],
+    "signs/TIV-R_10": [ "signs/TIV-R_10" ],
+    "signs/TIV-R_15": [ "signs/TIV-R_15" ]
   }
 }
